@@ -260,6 +260,8 @@ export default {
   "exam.addToCalendar": "Tambah ke kalendar",
   "exam.markDone": "Tandakan selesai",
   "exam.reopen": "Buka semula",
+  "course.classroomLink": "Pautan Google Classroom (jika ada)",
+  "error.classroom": "Pautan Google Classroom tidak sah.",
   "course.add": "Tambah kursus",
   "course.new": "Kursus baharu",
   "course.edit": "Edit kursus",

@@ -260,6 +260,8 @@ export default {
   "exam.addToCalendar": "Add to calendar",
   "exam.markDone": "Mark completed",
   "exam.reopen": "Reopen",
+  "course.classroomLink": "Google Classroom link (if any)",
+  "error.classroom": "The Google Classroom link is not valid.",
   "course.add": "Add course",
   "course.new": "New course",
   "course.edit": "Edit course",

@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.5
+**Added**
+- Google Classroom link for each course, opened from the course card.
+
+**Changed**
+- The search bar no longer shows "Ctrl K" (the shortcut still works).
+
 ## 4.4.1
 **Added**
 - Exam cards show how long the exam is, for example "1 jam 30 minit".

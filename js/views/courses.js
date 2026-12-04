@@ -23,6 +23,7 @@ function card(course) {
       <div><b>${next ? date(next.due) : '—'}</b><span>${t('course.nextDue')}</span></div>
       <div><b>${files}</b><span>${t('course.files')}</span></div>
     </div>
+    ${course.classroom ? html`<a class="btn sm" href="${course.classroom}" target="_blank" rel="noopener noreferrer">${icon('link')}Google Classroom</a>` : ''}
     <footer>${link('edit-course', t('common.edit'))}${link('open-course-tasks', t('nav.tasks'))}${link('open-course-documents', t('nav.documents'))}</footer>
   </section>`;
 }

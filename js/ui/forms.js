@@ -207,6 +207,7 @@ export function openCourseForm(id) {
     body: html`${input('id', t('form.courseCode'), d.id, { max: 20, placeholder: 'PKUK6043' })}
       ${input('name', t('form.courseName'), d.name, { max: 200 })}
       ${input('lecturer', t('form.lecturer'), d.lecturer, { max: 160, placeholder: 'Dr. / Puan / Encik …' })}
+      ${input('classroom', t('course.classroomLink'), d.classroom, { max: 500, placeholder: 'https://classroom.google.com/…' })}
       ${select('color', t('form.color'), COURSE_COLORS.map(([c], i) => [c, t(`color.${i}`)]), d.color)}
       ${existing ? html`<p class="help">${t('course.renameHelp')}</p>` : ''}`,
     actions: footer(Boolean(existing), 'delete-course', d.id, t(existing ? 'common.save' : 'course.add')),
@@ -215,8 +216,10 @@ export function openCourseForm(id) {
       const code = value('id').toUpperCase();
       if (!code || !value('name')) return t('error.course');
       if (store.data.courses.some(c => c.id === code && c.id !== existing?.id)) return t('error.courseExists');
+      const classroom = safeUrl(value('classroom'));
+      if (value('classroom') && !classroom) return t('error.classroom');
       const soft = COURSE_COLORS.find(([c]) => c === value('color'))?.[1] || d.soft;
-      const fields = { name: value('name'), lecturer: value('lecturer'), color: value('color'), soft };
+      const fields = { name: value('name'), lecturer: value('lecturer'), color: value('color'), soft, classroom };
       let target = store.data.courses.find(c => c.id === existing?.id);
       if (!target) store.data.courses.push(target = normalizeCourse({ id: code, ...fields }, store.data.courses.length));
       Object.assign(target, fields);

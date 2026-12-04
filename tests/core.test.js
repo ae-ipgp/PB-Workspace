@@ -1,3 +1,4 @@
+import { normalizeCourse } from '../js/core/model.js';
 import { duration } from '../js/core/dates.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -216,4 +217,11 @@ test('exam length needs a start and a later end', () => {
   assert.deepEqual(duration('14:00', '14:45'), { hours: 0, minutes: 45 });
   assert.equal(duration('10:00', ''), null);
   assert.equal(duration('10:00', '09:00'), null);
+});
+
+test('a course keeps only a safe Classroom link', () => {
+  const link = value => normalizeCourse({ id: 'X', name: 'x', classroom: value }).classroom;
+  assert.equal(link('classroom.google.com/c/abc'), 'https://classroom.google.com/c/abc');
+  assert.equal(link('javascript:alert(1)'), '');
+  assert.equal(link(undefined), '');
 });

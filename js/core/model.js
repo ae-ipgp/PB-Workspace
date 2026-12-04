@@ -105,7 +105,8 @@ const hex = (value, fallback) => (/^#[0-9a-f]{3,8}$/i.test(value || '') ? value 
 export function normalizeCourse(c, index = 0) {
   const [color, soft] = COURSE_COLORS[index % COURSE_COLORS.length];
   return {
-    ...c, lecturer: text(c.lecturer, 160), color: hex(c.color, color), soft: hex(c.soft, soft)
+    ...c, lecturer: text(c.lecturer, 160), color: hex(c.color, color), soft: hex(c.soft, soft),
+    classroom: safeUrl(c.classroom)
   };
 }
 

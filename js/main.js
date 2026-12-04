@@ -62,7 +62,7 @@ function frame(page, view) {
     <div class="main">
       <header class="top">
         <img class="brand-mark top-brand" src="./icons/icon.svg" alt="">
-        <button type="button" class="search-trigger" data-action="search" aria-label="${t('search.title')}">${icon('search')}<span>${t('search.placeholder')}</span><kbd>Ctrl K</kbd></button>
+        <button type="button" class="search-trigger" data-action="search" aria-label="${t('search.title')}">${icon('search')}<span>${t('search.placeholder')}</span></button>
         <div class="top-actions">
           <button type="button" class="icon-btn" data-action="refresh-app" aria-label="${t('app.refresh')}" title="${t('app.refresh')}">${icon('refresh')}</button>
           <button type="button" id="sync-chip" class="sync-chip ${status.tone}" data-action="account" aria-label="${t('account.title')}: ${status.text}" title="${status.text}"><span class="sync-icon">${icon(status.icon)}<i></i></span><span class="sync-text">${status.text}</span></button>
