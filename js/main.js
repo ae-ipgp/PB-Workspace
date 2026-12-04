@@ -167,7 +167,8 @@ function openMore() {
     title: t('nav.more'),
     body: html`<div class="more-grid">${PAGES.filter(([name]) => !TAB_PAGES.includes(name)).map(([name, glyph]) => html`
       <button type="button" class="btn" data-action="nav" data-page="${name}">${icon(glyph)}${t(`nav.${name}`)}</button>`)}
-      <button type="button" class="btn" data-action="focus-open">${icon('timer')}${t('focus.title')}</button></div>`
+      <button type="button" class="btn" data-action="focus-open">${icon('timer')}${t('focus.title')}</button>
+      <button type="button" class="btn" data-action="refresh-app">${icon('refresh')}${t('app.refreshNow')}</button></div>`
   });
 }
 

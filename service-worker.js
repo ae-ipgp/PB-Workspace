@@ -1,6 +1,6 @@
 // Offline mode. Online visits always get the newest files; the cache is only the fallback.
 // Bump CACHE whenever the list of files changes (tests check that every module is listed).
-const CACHE = 'pb-workspace-shell-v4.2.1';
+const CACHE = 'pb-workspace-shell-v4.3.0';
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js';
 const SHELL = [
   './', './index.html', './manifest.webmanifest',
@@ -10,7 +10,7 @@ const SHELL = [
   './js/core/dates.js', './js/core/html.js', './js/core/ics.js', './js/core/keys.js',
   './js/core/model.js', './js/core/reminders.js', './js/core/results.js', './js/core/sync-core.js',
   './js/i18n/index.js', './js/i18n/ms.js', './js/i18n/en.js',
-  './js/services/backup.js', './js/services/drive.js', './js/services/files.js', './js/services/notify.js', './js/services/sync.js',
+  './js/services/backup.js', './js/services/drive.js', './js/services/files.js', './js/services/notify.js', './js/services/refresh.js', './js/services/sync.js',
   './js/ui/account.js', './js/ui/components.js', './js/ui/focus.js', './js/ui/forms.js', './js/ui/icons.js',
   './js/ui/modal.js', './js/ui/palette.js', './js/ui/router.js', './js/ui/terms.js', './js/ui/toast.js',
   './js/views/calendar.js', './js/views/courses.js', './js/views/dashboard.js', './js/views/documents.js',

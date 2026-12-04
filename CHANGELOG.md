@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.3
+**Added**
+- Refresh button (Tetapan and "Lagi") that downloads the latest version and icons without touching records or files.
+
+**Changed**
+- Icon addresses carry a version number so browsers fetch the current artwork. Change it in `index.html` and `manifest.webmanifest` when the artwork changes.
+
 ## 4.2.1
 **Fixed**
 - Light mode: buttons on the dashboard banner stay readable when hovered.
