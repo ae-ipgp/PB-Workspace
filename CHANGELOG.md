@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.6
+**Changed**
+- The Results page uses the slip's wording: Purata nilai gred (this examination and cumulative) and Jumlah kredit.
+- Semester cards show Jumlah nilai gred when it has been recorded.
+- Tarikh keputusan sits with the slip figures in the result form.
+
+**Removed**
+- The Keputusan and Sesi boxes in the result form. Text already saved is kept.
+
 ## 4.5.1
 **Changed**
 - The result form follows the slip: Jumlah nilai gred, Jumlah kredit and Purata nilai gred, each for this examination and cumulative.

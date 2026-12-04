@@ -265,9 +265,6 @@ const readSubjects = form => [...form.querySelectorAll('.subject-row')]
   }))
   .filter(s => s.code || s.name || s.grade);
 
-/** What a passing slip says; the user rewrites it if theirs differs. */
-const USUAL_OUTCOME = 'Lulus, teruskan pengajian';
-
 /** One block of the slip's totals table: this examination and cumulative. */
 const slipPair = (title, first, firstValue, second, secondValue) => html`<fieldset class="slip-group"><legend>${title}</legend>
   <div class="slip-pair">${input(first, t('result.thisExam'), firstValue, { type: 'number' })}${input(second, t('result.cumulativeSlip'), secondValue, { type: 'number' })}</div></fieldset>`;
@@ -300,7 +297,7 @@ export function openResultForm(id, { focusFiles = false } = {}) {
   const existing = store.data.results.find(r => r.id === id);
   // A new record starts at the first semester not yet recorded: PISMP once PPISMP is complete.
   const slot = nextSlot(store.data.results) || { program: 'PISMP', number: 1 };
-  const d = existing || normalizeResult({ id: 'new', ...slot, subjects: [], outcome: USUAL_OUTCOME });
+  const d = existing || normalizeResult({ id: 'new', ...slot, subjects: [] });
   const files = store.data.documents.filter(f => f.resultId === existing?.id);
   const panel = openModal({
     title: t(existing ? 'result.edit' : 'result.new'),
@@ -320,9 +317,7 @@ export function openResultForm(id, { focusFiles = false } = {}) {
           ${slipPair(t('result.totalCredits'), 'credits', d.credits, 'totalCredits', d.totalCredits)}
           ${slipPair(t('result.averagePoints'), 'gpa', d.gpa, 'cgpa', d.cgpa)}</div>
         <p class="help">${t('result.fromSlipHelp')}</p>
-        ${input('outcome', t('result.outcome'), d.outcome, { max: 120, placeholder: t('result.outcomeHint') })}</fieldset>
-      <div class="grid-2">${input('date', t('result.date'), d.date, { type: 'date' })}
-        ${input('session', t('result.session'), d.session, { max: 40, placeholder: t('result.sessionHint') })}</div>
+        ${input('date', t('result.date'), d.date, { type: 'date' })}</fieldset>
       <div class="field"><label for="f-slips">${t('result.slips')}</label><div class="dropzone">${icon('upload')}
         <input id="f-slips" name="slips" type="file" multiple accept="image/*,application/pdf">
         <span class="help">${t('result.slipsHelp', { size: readableSize(MAX_FILE_BYTES) })}</span>
@@ -353,7 +348,7 @@ export function openResultForm(id, { focusFiles = false } = {}) {
 
       const resultId = existing?.id || newId('r');
       const record = normalizeResult({
-        id: resultId, program, number: semesterNumber, session: value('session'), outcome: value('outcome'),
+        id: resultId, program, number: semesterNumber, session: existing?.session, outcome: existing?.outcome,
         date: value('date'), subjects, gpa, cgpa, points, totalPoints, credits, totalCredits, notes: value('notes')
       });
       // Save the files first: if the device is full, nothing is half recorded.

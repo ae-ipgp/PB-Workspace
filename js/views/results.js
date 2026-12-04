@@ -26,7 +26,7 @@ function overview(p) {
   return html`<h2 class="group-title">${p.program} · ${intake}–${intake + Math.ceil(p.total / 3)}
       ${p.complete ? html`<span class="chip ok">${icon('check')}${t('result.complete')}</span>` : ''}</h2>
     <div class="result-tiles">
-      ${tile('PNGK', `${p.estimated ? '≈ ' : ''}${two(p.cgpa)}`, p.estimated ? t('result.estimate') : t('result.cumulative'))}
+      ${tile(t('result.cgpaLabel'), `${p.estimated ? '≈ ' : ''}${two(p.cgpa)}`, p.estimated ? t('result.estimate') : t('result.cumulative'))}
       ${tile(t('result.standing'), p.standing ? t(`standing.${p.standing}`) : '—', t(p.complete ? 'result.standingFinal' : 'result.standingNote'))}
       ${tile(t('result.credits'), p.credits || '—', t('result.creditsNote'))}
       ${tile(t('result.recorded'), `${p.semesters.length}/${p.total}`, t('result.recordedNote'))}
@@ -40,7 +40,7 @@ function upNext(slot) {
     <button type="button" class="btn" data-action="add-result">${icon('plus')}${t('result.add')}</button></section>`;
 }
 
-/** PNGS as bars and PNGK as a line (one per programme) on the same 0–4 scale. The list below is the table view. */
+/** Each examination's average as bars and the cumulative one as a line (one per programme) on the same 0–4 scale. The list below is the table view. */
 function trend(semesters) {
   const rows = semesters.filter(s => s.gpa !== null || s.cgpa !== null);
   const x = i => ((i + 0.5) / rows.length) * 100;
@@ -50,15 +50,15 @@ function trend(semesters) {
     .filter(Boolean).join(' ');
   return html`<section class="card">
     <div class="card-head"><h2>${t('result.trend')}</h2>
-      <div class="legend"><span><i class="mark completed"></i>PNGS</span><span><i class="line-key"></i>PNGK</span></div></div>
+      <div class="legend"><span><i class="mark completed"></i>${t('result.thisExam')}</span><span><i class="line-key"></i>${t('result.cumulativeSlip')}</span></div></div>
     <div class="trend">
       <div class="trend-axis" aria-hidden="true">${[4, 3, 2, 1, 0].map(v => html`<span style="top:${y(v)}%">${v}.0</span>`)}</div>
       <div class="trend-plot">
         ${[4, 3, 2, 1].map(v => html`<i class="grid-line" style="top:${y(v)}%"></i>`)}
         <div class="trend-bars">${rows.map(s => html`<button type="button" class="trend-col" data-action="edit-result" data-id="${s.result.id}"
-            aria-label="${resultName(s.result)}: PNGS ${two(s.gpa)}, PNGK ${two(s.cgpa)}">
+            aria-label="${resultName(s.result)}: ${t('result.thisExam')} ${two(s.gpa)}, ${t('result.cumulativeSlip')} ${two(s.cgpa)}">
           <span class="trend-bar" style="height:${s.gpa === null ? 0 : 100 - y(s.gpa)}%"></span>
-          <span class="tip">${resultName(s.result)}<br>PNGS ${two(s.gpa)} · PNGK ${two(s.cgpa)}</span></button>`)}</div>
+          <span class="tip">${resultName(s.result)}<br>${t('result.thisExam')} ${two(s.gpa)}<br>${t('result.cumulativeSlip')} ${two(s.cgpa)}</span></button>`)}</div>
         <svg class="trend-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           ${PROGRAMME_NAMES.map(name => html`<polyline points="${line(name)}" fill="none" vector-effect="non-scaling-stroke"/>`)}</svg>
         ${rows.map((s, i) => (s.cgpa === null ? '' : html`<i class="trend-dot" style="left:${x(i)}%;top:${y(s.cgpa)}%"></i>`))}
@@ -98,7 +98,7 @@ function scale() {
           <td class="mid">${g.points.toFixed(2)}</td><td>${t(`remark.${g.remark}`)}</td></tr>`)}</tbody></table></div>
       <div class="class-tables">${PROGRAMME_NAMES.map(name => {
         const bands = PROGRAMMES[name].classes;
-        return html`<table><thead><tr><th>${name}</th><th class="num">PNGK</th></tr></thead>
+        return html`<table><thead><tr><th>${name}</th><th class="num">${t('result.cgpaLabel')}</th></tr></thead>
           <tbody>${bands.map((band, i) => html`<tr><td>${t(`standing.${band.key}`)}</td>
             <td class="num">${band.min.toFixed(2)}–${i ? (bands[i - 1].min - 0.01).toFixed(2) : '4.00'}</td></tr>`)}</tbody></table>`;
       })}</div>
@@ -109,14 +109,16 @@ function card(s) {
   const r = s.result;
   const files = filesOf(r.id);
   const facts = [
-    r.session || termLabel(r.program, r.number),
+    termLabel(r.program, r.number) || r.session,
     r.date ? t('result.dated', { date: date(r.date, { day: 'numeric', month: 'short', year: 'numeric' }) }) : '',
-    countedCredits(r) ? t('result.creditHours', { n: countedCredits(r) }) : ''
+    countedCredits(r) ? t('result.creditHours', { n: countedCredits(r) }) : '',
+    r.points !== null && r.points !== undefined ? t('result.pointsFact', { n: two(r.points) }) : ''
   ].filter(Boolean);
   const failed = r.subjects.filter(x => isFail(x.grade)).length;
   return html`<article class="card result-card">
     <div class="spread"><div><h3>${resultName(r)}</h3><p class="muted">${facts.join(' · ')}</p></div>
-      <div class="result-figures"><div><span>PNGS</span><b>${two(gpaOf(r))}</b></div><div><span>PNGK</span><b>${s.estimated ? '≈ ' : ''}${two(s.cgpa)}</b></div></div></div>
+      <div class="result-average"><p>${t('result.averagePoints')}</p>
+        <div class="result-figures"><div><span>${t('result.thisExam')}</span><b>${two(gpaOf(r))}</b></div><div><span>${t('result.cumulativeSlip')}</span><b>${s.estimated ? '≈ ' : ''}${two(s.cgpa)}</b></div></div></div></div>
     ${r.outcome || failed ? html`<div class="row">${r.outcome ? html`<span class="chip">${r.outcome}</span>` : ''}
       ${failed ? html`<span class="chip bad">${icon('alert')}${t('result.failed', { n: failed })}</span>` : ''}</div>` : ''}
     ${r.subjects.length ? html`<div class="table-wrap"><table><thead><tr><th>${t('result.subject')}</th><th class="mid">${t('result.credit')}</th><th class="mid">${t('result.grade')}</th><th class="mid">${t('result.points')}</th></tr></thead>
