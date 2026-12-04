@@ -8,7 +8,7 @@ import { clientId, builtInClient } from '../services/drive.js';
 import { drivePanel } from './documents.js';
 import { exportBackup, readBackup, restoreBackup } from '../services/backup.js';
 import { supported, permission, requestPermission } from '../services/notify.js';
-import { pageHead } from '../ui/components.js';
+import { pageHead, campusName } from '../ui/components.js';
 import { syncLabel } from '../ui/account.js';
 import { confirmDialog } from '../ui/modal.js';
 import { toast } from '../ui/toast.js';
@@ -17,7 +17,7 @@ import { icon } from '../ui/icons.js';
 
 const semesterNow = () => store.data.profile.semesterName || currentSemesterName();
 
-export const APP_VERSION = '4.8';
+export const APP_VERSION = '4.9';
 let installPrompt = null;
 
 export function captureInstall(rerender) {
@@ -48,8 +48,7 @@ export function render() {
   return html`${pageHead(t('nav.settings'), t('settings.subtitle'))}
     <div class="settings-grid">
       ${group(t('settings.general'), html`
-        ${setting(t('settings.displayName'), profile.displayName || '—', button('edit-profile', t('common.edit'), 'edit'))}
-        ${setting(t('settings.study'), `${profile.campus} · PPISMP ${intakeOf('PPISMP')} · PISMP ${intakeOf('PISMP')}`, button('edit-profile', t('common.edit'), 'edit'))}
+        ${setting(t('settings.profile'), `${profile.displayName || '—'} · ${campusName()} · PPISMP ${intakeOf('PPISMP')} · PISMP ${intakeOf('PISMP')}`, button('edit-profile', t('common.edit'), 'edit'))}
         ${setting(t('settings.language'), '', choices('set-language', language(), [['ms', 'BM'], ['en', 'EN']]))}
         ${setting(t('settings.theme'), '', choices('set-theme', store.prefs.theme, [['light', t('theme.light')], ['dark', t('theme.dark')], ['auto', t('theme.auto')]]))}`)}
       ${reminders()}
@@ -69,7 +68,7 @@ export function render() {
         ${setting(t('app.install'), standalone ? t('app.installed') : t('app.installHelp'), installPrompt ? button('install-app', t('app.install'), 'download', 'primary') : '')}
         ${setting(t('app.offline'), navigator.serviceWorker?.controller ? t('app.offlineReady') : t('app.offlinePending'))}
         ${setting(t('app.shortcut'), t('app.shortcutHelp'))}
-        ${setting('PB Workspace', `${t('app.version')} ${APP_VERSION} · ${profile.campus}`)}`)}
+        ${setting('PB Workspace', `${t('app.version')} ${APP_VERSION} · ${campusName()}`)}`)}
     </div>`;
 }
 

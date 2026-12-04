@@ -6,6 +6,8 @@ import { t, locale } from '../i18n/index.js';
 import { store } from '../store.js';
 import { icon } from './icons.js';
 
+/** The chosen campus, or a prompt to choose one. */
+export const campusName = () => store.data.profile.campus || t('settings.campusUnset');
 export const courseOf = id => store.data.courses.find(c => c.id === id)
   || { id: id || '?', name: t('course.unknown'), color: '#657c9c', lecturer: '' };
 export const courseName = course => courseTitle(course, t('course.electiveShort'));
@@ -23,7 +25,7 @@ export function relativeDay(days) {
 export function pageHead(title, subtitle, actions) {
   const name = store.data.profile.displayName;
   return html`<div class="page-head"><div>
-      <p class="eyebrow">${name ? `${name} • ` : ''}${store.data.profile.campus}</p>
+      <p class="eyebrow">${name ? `${name} • ` : ''}${campusName()}</p>
       <h1>${title}</h1>${subtitle ? html`<p class="subtitle">${subtitle}</p>` : ''}</div>
     ${actions ? html`<div class="head-actions">${actions}</div>` : ''}</div>`;
 }

@@ -1,12 +1,12 @@
 // Offline mode. Online visits always get the newest files; the cache is only the fallback.
 // Bump CACHE whenever the list of files changes (tests check that every module is listed).
-const CACHE = 'pb-workspace-shell-v4.8.0';
+const CACHE = 'pb-workspace-shell-v4.9.0';
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js';
 const SHELL = [
   './', './index.html', './manifest.webmanifest',
   './icons/icon.svg', './icons/favicon-32.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png',
-  './css/base.css', './css/components.css', './css/pages.css',
-  './js/main.js', './js/config.js', './js/store.js',
+  './css/splash.css', './css/base.css', './css/components.css', './css/pages.css',
+  './js/splash.js', './js/main.js', './js/config.js', './js/store.js',
   './js/core/dates.js', './js/core/html.js', './js/core/ics.js', './js/core/keys.js',
   './js/core/model.js', './js/core/reminders.js', './js/core/results.js', './js/core/sync-core.js',
   './js/i18n/index.js', './js/i18n/ms.js', './js/i18n/en.js',

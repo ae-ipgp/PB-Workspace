@@ -5,10 +5,10 @@ import { today } from '../core/dates.js';
 import {
   newId, safeUrl, numberOrNull, normalizeTask, normalizeExam, normalizeCourse, normalizeDocument,
   setTaskFlags, MAX_TOPIC, renameCourse, deleteCourse, currentDocuments, archiveSemester, normalizeResult,
-  TASK_TYPES, DOC_CATEGORIES, COURSE_COLORS, RESULT_CATEGORY, DEFAULT_CAMPUS
+  TASK_TYPES, DOC_CATEGORIES, COURSE_COLORS, RESULT_CATEGORY
 } from '../core/model.js';
 import { GRADES, PROGRAMME_NAMES, nextSlot, calculatedGpa, subjectTotals, cumulativeTotals, creditFromCode, ratio } from '../core/results.js';
-import { PROGRAMMES } from '../config.js';
+import { PROGRAMMES, CAMPUSES } from '../config.js';
 import { t } from '../i18n/index.js';
 import { store, save } from '../store.js';
 import { putBlob, deleteBlob, MAX_FILE_BYTES, readableSize } from '../services/files.js';
@@ -435,12 +435,16 @@ export function openResultForm(id, { focusFiles = false } = {}) {
 }
 
 /* ---------- Profile, files, semester ---------- */
+/** A name typed in an earlier version stays selectable until another is picked. */
+const campusOptions = current => [['', t('settings.campusChoose')],
+  ...(current && !CAMPUSES.includes(current) ? [current, ...CAMPUSES] : CAMPUSES).map(name => [name, name])];
+
 export function openProfileForm() {
   openModal({
     title: t('settings.profile'),
     body: html`${input('displayName', t('settings.displayName'), store.data.profile.displayName, { max: 90 })}
       ${input('semesterName', t('semester.name'), store.data.profile.semesterName, { max: 60, placeholder: t('semester.nameHint') })}
-      ${input('campus', t('settings.campus'), store.data.profile.campus, { max: 80, placeholder: DEFAULT_CAMPUS })}
+      ${select('campus', t('settings.campus'), campusOptions(store.data.profile.campus), store.data.profile.campus)}
       ${select('intake', t('settings.intake'), Array.from({ length: 15 }, (_, i) => 2018 + i)
         .map(year => [String(year), `PPISMP ${year} · PISMP ${year + PROGRAMMES.PISMP.intake - PROGRAMMES.PPISMP.intake}`]), String(store.data.profile.intake))}`,
     actions: footer(false, '', '', t('common.save')),
@@ -449,7 +453,7 @@ export function openProfileForm() {
         ...store.data.profile,
         displayName: form.elements.displayName.value.trim(),
         semesterName: form.elements.semesterName.value.trim(),
-        campus: form.elements.campus.value.trim() || DEFAULT_CAMPUS,
+        campus: form.elements.campus.value,
         intake: Number(form.elements.intake.value)
       };
       save();

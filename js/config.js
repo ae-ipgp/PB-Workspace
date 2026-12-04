@@ -33,6 +33,11 @@ export const GRADE_SCALE = [
 ];
 export const PASS_POINTS = 2.00;
 
+// The 27 IPG campuses, north to south, then the east coast, Sabah and Sarawak.
+export const CAMPUSES = [
+  "Perlis", "Darulaman", "Sultan Abdul Halim", "Pulau Pinang", "Tuanku Bainun", "Ipoh", "Bahasa Melayu", "Bahasa Antarabangsa", "Ilmu Khas", "Pendidikan Islam", "Pendidikan Teknik", "Raja Melewar", "Perempuan Melayu Melaka", "Tun Hussein Onn", "Temenggong Ibrahim", "Kota Bharu", "Sultan Mizan", "Dato' Razali Ismail", "Tengku Ampuan Afzan", "Gaya", "Kent", "Keningau", "Tawau", "Batu Lintang", "Tun Abdul Razak", "Rajang", "Sarawak"
+].map(name => `IPG Kampus ${name}`);
+
 // The two programmes, in the order they are taken. `intake` is the year of the August intake.
 // Each academic year has Semester I (Aug-Dec), II (Jan-May) and III (Jun-Jul, short).
 // `classes` are the standings by PNGK, best first.

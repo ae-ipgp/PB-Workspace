@@ -4,7 +4,6 @@ import { GRADES, PROGRAMME_NAMES } from './results.js';
 import { PROGRAMMES } from '../config.js';
 
 export const DATA_VERSION = 6;
-export const DEFAULT_CAMPUS = 'IPG Kampus Kota Bharu';
 /** The August a student entered PPISMP. */
 const intakeYear = value => (Number.isInteger(Number(value)) && value >= 2000 && value <= 2100 ? Number(value) : PROGRAMMES.PPISMP.intake);
 export const TASK_TYPES = ['Penulisan', 'Penghasilan produk', 'Persembahan', 'Ujian', 'Lain-lain'];
@@ -174,7 +173,7 @@ export function normalizeData(value = {}) {
     profile: {
       displayName: text(value.profile?.displayName, 90),
       semesterName: text(value.profile?.semesterName, 60),
-      campus: text(value.profile?.campus, 80).trim() || DEFAULT_CAMPUS,
+      campus: text(value.profile?.campus, 80).trim(),
       intake: intakeYear(value.profile?.intake)
     },
     courses: list('courses').map(normalizeCourse),

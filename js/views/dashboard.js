@@ -9,6 +9,9 @@ import { pageHead, empty, courseOf, courseTag, dateBlock, relativeDay, date, tim
 import { currentSemesterName } from '../ui/terms.js';
 import { icon } from '../ui/icons.js';
 
+/** "All done" only makes sense when there were tasks to do. */
+const nothingLeft = () => t(store.data.tasks.length ? 'dash.allDone' : 'dash.noTasks');
+
 const greeting = () => {
   const hour = new Date().getHours();
   return t(hour < 12 ? 'greet.morning' : hour < 18 ? 'greet.afternoon' : 'greet.evening');
@@ -80,7 +83,7 @@ export function render() {
     ${banners()}
     <section class="hero">
       <div><p>${data.profile.semesterName || currentSemesterName()}</p>
-        <h2>${n.remaining ? t('dash.remaining', { n: n.remaining }) : t('dash.allDone')}</h2>
+        <h2>${n.remaining ? t('dash.remaining', { n: n.remaining }) : nothingLeft()}</h2>
         <p>${next ? t('dash.upNext', { title: next.title, date: date(next.due) }) : overdue ? t('dash.catchUp', { n: overdue }) : t('dash.noDeadlines')}</p>
         <div class="hero-actions"><button type="button" class="btn" data-action="open-tasks" data-filter="open">${t('dash.manage')}</button>
           <button type="button" class="btn ghost" data-action="export-calendar">${icon('calendar-plus')}${t('calendar.export')}</button></div></div>
@@ -96,7 +99,7 @@ export function render() {
       <div class="stack">
         <section class="card"><div class="card-head"><div><h2>${t('dash.attention')}</h2><p>${t('dash.attentionHelp')}</p></div>
           <button type="button" class="btn ghost sm" data-action="nav" data-page="calendar">${t('nav.calendar')}</button></div>
-          <div class="agenda">${attention.length ? attention.map(agendaRow) : empty(t('dash.allDone'), t('dash.noDeadlines'))}</div></section>
+          <div class="agenda">${attention.length ? attention.map(agendaRow) : empty(nothingLeft(), t('dash.noDeadlines'))}</div></section>
         ${chart()}
       </div>
       <div class="stack">

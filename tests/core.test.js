@@ -1,4 +1,5 @@
-import { emptyData, DEFAULT_CAMPUS } from '../js/core/model.js';
+import { CAMPUSES } from '../js/config.js';
+import { emptyData } from '../js/core/model.js';
 import { setIntake, intakeOf } from '../js/core/results.js';
 import { sampleData } from './sample.js';
 import { courseTitle } from '../js/core/model.js';
@@ -273,7 +274,8 @@ test('elective courses end in (Elektif), once', () => {
 
 test('a new user starts empty and can have their own intake and campus', () => {
   const fresh = emptyData();
-  assert.deepEqual([fresh.courses.length, fresh.tasks.length, fresh.profile.campus, fresh.profile.intake], [0, 0, DEFAULT_CAMPUS, 2025]);
+  assert.deepEqual([fresh.courses.length, fresh.tasks.length, fresh.profile.campus, fresh.profile.intake], [0, 0, '', 2025]);
+  assert.equal(new Set(CAMPUSES).size, 27);
   setIntake(2027);
   assert.deepEqual([intakeOf('PPISMP'), intakeOf('PISMP'), termOf('PPISMP', 1).calendarYear], [2027, 2028, 2027]);
   assert.deepEqual(currentSlot('2027-09-01'), { program: 'PPISMP', number: 1 });

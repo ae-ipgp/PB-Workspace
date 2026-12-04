@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.9
+**Added**
+- A startup animation when the app is opened. Tap to skip; it does not replay on reload, and is still when the device asks for less motion.
+
+## 4.8.1
+**Changed**
+- The campus is picked from the list of 27 IPG campuses; until then "IPG Kampus [Nama kampus]" is shown.
+- Name, campus and intake share one row in Tetapan.
+- The evening greeting is "Selamat petang".
+- With no tasks at all, the dashboard says "Tiada tugasan."
+
 ## 4.8
 **Added**
 - Each person can set their IPG campus and intake year (Tetapan, "Kampus dan ambilan").
