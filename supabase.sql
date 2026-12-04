@@ -1,8 +1,9 @@
--- PB Workspace v3.2: academic metadata only (NOT document blobs).
--- Run once in Supabase > SQL Editor for your personal project.
+-- PB Workspace 4.1: academic records (NOT document contents).
+-- Run in Supabase > SQL Editor. Safe to run again on an existing 3.x project:
+-- it keeps every row and only widens what may be stored.
 create table if not exists public.pb_records (
   user_id uuid not null references auth.users(id) on delete cascade,
-  entity_type text not null check (entity_type in ('profile','course','task','exam')),
+  entity_type text not null,
   entity_id text not null check (char_length(entity_id) between 1 and 160),
   payload jsonb not null default '{}'::jsonb,
   deleted boolean not null default false,
@@ -10,6 +11,12 @@ create table if not exists public.pb_records (
   updated_at timestamptz not null default now(),
   primary key(user_id, entity_type, entity_id)
 );
+
+-- Record kinds are short lowercase words (profile, course, task, exam, document, semester, result).
+-- Checking the shape rather than a fixed list means new features do not need this script again.
+alter table public.pb_records drop constraint if exists pb_records_entity_type_check;
+alter table public.pb_records add constraint pb_records_entity_type_check
+  check (entity_type ~ '^[a-z]{2,24}$');
 
 alter table public.pb_records enable row level security;
 revoke all on table public.pb_records from anon, authenticated;
@@ -43,11 +50,12 @@ declare
   v_revision bigint;
 begin
   if v_user is null then raise exception 'Sign-in required'; end if;
-  if p_kind not in ('profile','course','task','exam')
+  if p_kind is null or p_kind !~ '^[a-z]{2,24}$'
     or p_id is null or length(p_id) not between 1 and 160
     or p_expected is null or p_expected < 0
     or p_payload is null or jsonb_typeof(p_payload) <> 'object'
-    or pg_column_size(p_payload) > 50000
+    -- A whole archived semester is one record, so it gets more room.
+    or pg_column_size(p_payload) > (case when p_kind = 'semester' then 500000 else 50000 end)
   then raise exception 'Invalid record'; end if;
 
   if p_expected = 0 then

@@ -1,47 +1,88 @@
 # PB Workspace — IPG Kampus Kota Bharu
 
-PB Workspace ialah aplikasi web untuk mengurus **Pentaksiran Berterusan**, kursus, kalendar akademik, peperiksaan dan dokumen kursus. Antaramuka tersedia dalam bahasa Melayu dan bahasa Inggeris, dengan mod cerah dan gelap.
+Aplikasi web untuk mengurus **Pentaksiran Berterusan**, peperiksaan, keputusan, kursus, kalendar dan dokumen kursus. Antaramuka Bahasa Melayu dan Inggeris, mod cerah/gelap, dan boleh digunakan tanpa internet.
 
-## Kemas kini paparan
+Laman: <https://aepb-workspace.vercel.app>
 
-- **Keutamaan terdekat:** permukaan, garis pemisah, tarikh dan teks menggunakan warna berkontras dalam mod gelap.
-- **Tugasan:** kotak tanda kemajuan lebih kecil dan kemas, sementara kawasan klik kekal selesa.
-- **Kalendar:** merah = PB belum siap, biru = PB siap, hijau = PB dihantar, kuning = peperiksaan. Warna ini digunakan pada penanda tarikh dan butiran tarikh, termasuk mod gelap. Status *siap* dan *dihantar* kekal berasingan.
-- Nama aplikasi dipaparkan secara konsisten sebagai **PB Workspace** tanpa label keluaran.
+## Ciri utama
 
-## Pasang pada laman sedia ada
+| Halaman | Fungsi |
+|---|---|
+| Ringkasan | Kira detik peperiksaan, perkara yang perlu perhatian, beban 8 minggu, kemajuan kursus |
+| Tugasan | Senarai atau papan, senarai semak, pautan, tarikh dan masa akhir, status siap/hantar |
+| Kalendar | Tarikh akhir dan peperiksaan; eksport `.ics` ke kalendar telefon dengan peringatan |
+| Peperiksaan | Tarikh, masa, dewan, pautan nota (contohnya Gemini Notebook) dan catatan |
+| Kursus | Pensyarah, warna, kemajuan |
+| Keputusan | Keputusan PPISMP dan PISMP setiap semester, PNGS/PNGK, pangkat/kelas, trend, ringkasan tahunan, kedudukan, slip (gambar/PDF) |
+| Dokumen | Fail PB dan Maklumat Kursus, disegerakkan melalui Google Drive |
+| Semester | Arkibkan semester tamat, lihat semula, pulihkan |
 
-1. **Eksport sandaran** pada telefon dan laptop sebelum menukar fail laman.
-2. Ekstrak `PB_Workspace.zip`.
-3. Pada Netlify, buka laman PB Workspace **sedia ada** dan deploy folder yang mengandungi `index.html` ke laman tersebut. Jangan cipta laman berasingan jika anda mahu mengekalkan storan pelayar dan tetapan semasa.
-4. Muat semula laman pada setiap peranti. Jika PWA masih memaparkan kandungan lama, tutup dan buka semula aplikasi atau bersihkan cache laman dengan berhati-hati (bukan data laman).
-5. Pastikan paparan **Rekod terkini** muncul pada kedua-dua peranti sebelum menganggap rekod akademik telah dikemas kini.
+Juga: carian pantas (`Ctrl + K`), pemasa fokus 25/5, loceng peringatan, buat asal selepas padam, sandaran JSON.
 
-## Perkhidmatan data
+## Sediakan sekali (pemilik laman)
 
-| Data | Perkhidmatan | Cara kemas kini |
+Alamat Supabase, kunci *publishable* dan Google Client ID sudah ada dalam [`js/config.js`](js/config.js), jadi pengguna **hanya perlu log masuk**. Ketiga-tiga nilai ini memang nilai awam.
+
+1. **Supabase → SQL Editor:** jalankan seluruh [`supabase.sql`](supabase.sql) (versi 4.1). Jalankan semula walaupun anda sudah menjalankan versi 4.0, jika tidak keputusan peperiksaan tidak disegerakkan. Data sedia ada kekal.
+2. **Supabase → Authentication → Sign In / Providers → Google:** hidupkan, dan masukkan Client ID dalam ruangan *Client IDs*.
+3. **Supabase → Authentication → URL Configuration:** *Site URL* = alamat laman.
+4. **Google Cloud → Credentials → OAuth Client:** tambah `https://aepb-workspace.vercel.app` sebagai *Authorized JavaScript origin* (dan `http://localhost:5173` jika mahu mencuba di komputer). Hidupkan **Google Drive API**.
+5. **Supaya Google Drive kekal disambungkan:**
+   - Vercel → Project → Settings → Environment Variables: tambah `GOOGLE_CLIENT_SECRET` (daripada OAuth Client yang sama), kemudian *Redeploy*.
+   - Google Cloud → OAuth consent screen (*Audience*): tukar status daripada *Testing* kepada **In production**. Dalam mod *Testing*, sambungan tamat selepas 7 hari.
+
+> **Jangan sekali-kali** letak client secret atau kunci `service_role` dalam fail laman ini. Client secret hanya disimpan sebagai *environment variable* di Vercel. Keselamatan rekod bergantung pada Row Level Security dalam `supabase.sql`.
+> Sesiapa boleh mendaftar akaun melainkan anda mematikan *Allow new users to sign up* dalam Supabase (buat selepas akaun anda wujud).
+
+## Data disimpan di mana
+
+| Data | Tempat | Penyegerakan |
 |---|---|---|
-| Kursus, tugasan, status siap/hantar, kalendar, peperiksaan, nama paparan | Supabase | Automatik antara peranti yang log masuk menggunakan akaun yang sama, apabila sambungan dan konfigurasi aktif |
-| Fail PB dan Maklumat Kursus | Google Drive | Tekan **Hantar fail** atau **Ambil fail** di halaman Dokumen |
-| Tema dan bahasa | Peranti sendiri | Disimpan sebagai pilihan setempat |
+| Kursus, tugasan, peperiksaan, keputusan, senarai dokumen, semester, nama | Pelayar + Supabase | Automatik selepas log masuk |
+| Kandungan fail | Pelayar (IndexedDB) + Google Drive | Automatik semasa Google disambungkan |
+| Tema, bahasa, peringatan | Peranti sahaja | — |
 
-**Jika rekod akademik belum disambungkan:** Jalankan `supabase.sql` dalam SQL Editor projek Supabase, kemudian tetapkan Project URL dan public publishable/anon key melalui ikon akaun Rekod Langsung dalam aplikasi. Jangan letak secret/service role key dalam laman web. Log masuk dengan akaun yang sama pada semua peranti.
+Had yang perlu diketahui:
 
-**Jika dokumen belum disambungkan:** Hidupkan Google Drive API bagi projek Google Cloud anda, daftar laman Netlify sebagai Authorized JavaScript origin bagi OAuth Web Client ID, dan pilih Google Drive di halaman Dokumen untuk menyambungkannya. Gunakan kebenaran `drive.file` sahaja.
+- Google Drive kekal disambungkan jika langkah 5 dibuat; sambungan dibuat sekali pada setiap peranti dan diputuskan apabila anda log keluar. Tanpa langkah itu, akses tamat selepas kira-kira satu jam.
+- Pemberitahuan pelayar muncul semasa aplikasi dibuka. Untuk peringatan ketika aplikasi ditutup, eksport kalendar.
+- Log masuk pertama pada sesuatu peranti memerlukan internet.
+- Angka PNGS/PNGK daripada slip, jika diisi, sentiasa digunakan berbanding kiraan aplikasi.
 
-## Perbezaan status PB
+## Keputusan peperiksaan
 
-- **Siap / Completed:** tugasan sudah disiapkan; ini tidak bermaksud telah dihantar.
-- **Dihantar / Submitted:** tugasan sudah diserahkan. Status ini dikawal berasingan.
-- Pada Kalendar, titik hijau diberi keutamaan berbanding biru apabila kedua-duanya ditandakan. Butiran tarikh memaparkan status secara berasingan.
+Peraturan di [`js/config.js`](js/config.js) mengikut *Buku Panduan dan Syarat Penganugerahan Sijil/Diploma/Ijazah IPG* (IPGM, kemas kini Ogos 2024). Gred minimum lulus ialah C (2.00).
 
-## Fail yang disertakan
+| Program | Semester | Pengambilan | Pangkat / kelas mengikut PNGK |
+|---|---|---|---|
+| PPISMP | 3 | Ogos 2025 – Julai 2026 | Cemerlang 3.75, Kepujian 3.25, Lulus 2.00 |
+| PISMP | 12 | Ogos 2026 – Julai 2030 | Kelas Pertama 3.75, Kedua Atas 3.00, Kedua Bawah 2.00 |
 
-- `index.html`: aplikasi PB Workspace
-- `manifest.webmanifest` dan `icons/`: aset pemasangan ke skrin utama
-- `supabase.sql`: skema pangkalan data dan kawalan akses untuk rekod akademik
-- `README.md`: panduan ini
+Setiap tahun akademik: Semester I (Ogos – Disember), II (Januari – Mei), III (Jun – Julai). PNGK dikira berasingan bagi setiap program. Selepas ketiga-tiga semester PPISMP direkodkan, semester seterusnya ialah PISMP.
 
-## Semakan
+**Import keputusan** menambah semester daripada fail JSON (`"type": "pb-workspace-results"`) tanpa mengganti rekod lain; semester yang sudah ada dilangkau. Simpan fail keputusan dan slip di luar repositori ini kerana ia mengandungi maklumat peribadi.
 
-Perubahan gaya dan pemetaan warna boleh diuji tanpa akaun cloud. Penyegerakan rekod sebenar masih bergantung pada akaun Supabase dan Google Drive yang dikonfigurasi; fungsi cloud tidak dianggap disahkan sehingga diuji pada peranti anda sendiri.
+## Pembangunan
+
+Tiada langkah *build*; fail dihidangkan terus.
+
+```
+npm start      # http://localhost:5173
+npm test       # ujian logik, terjemahan dan senarai fail luar talian
+```
+
+| Folder | Isi |
+|---|---|
+| `api/` | Fungsi Vercel yang mengekalkan sambungan Google Drive |
+| `js/core/` | Logik tulen (data, keputusan, peringatan, kalendar, gabungan segerak) |
+| `js/services/` | Supabase, Google Drive, fail, sandaran, pemberitahuan |
+| `js/ui/`, `js/views/` | Komponen, borang dan halaman |
+| `js/i18n/` | `ms.js` dan `en.js` — kunci mesti sama |
+| `css/` | Reka bentuk |
+| `tests/` | Ujian `node --test` |
+
+Apabila menambah fail dalam `js/` atau `css/`, tambahkan ke senarai `SHELL` dalam `service-worker.js` dan naikkan nama `CACHE`.
+
+## Penerbitan
+
+Vercel menerbitkan cabang `main` repositori GitHub. Sebelum menerbitkan: eksport sandaran daripada setiap peranti, kemudian jalankan `supabase.sql`.

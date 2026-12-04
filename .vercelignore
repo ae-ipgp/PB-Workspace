@@ -1,0 +1,4 @@
+tests/
+tools/
+.claude/
+supabase.sql

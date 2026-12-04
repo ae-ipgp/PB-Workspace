@@ -1,0 +1,4 @@
+node_modules/
+.claude/
+.vercel/
+pb-workspace-backup-*.json

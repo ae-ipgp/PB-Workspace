@@ -1,5 +1,60 @@
 # Changelog
 
+## 4.2
+**Added**
+- PPISMP (3 semesters) and PISMP (12 semesters) programmes with the August–December, January–May and June–July terms.
+- PNGK, class and year summary for each programme; "next semester" card that moves to PISMP after PPISMP.
+- Import results from a file, merging without replacing existing records.
+
+**Changed**
+- Official IPG grade scale (A+ 4.00 to F 0.00, minimum pass C) and classes, from the IPGM handbook (August 2024).
+
+**Removed**
+- "Other exam" records.
+
+## 4.1
+**Added**
+- Results page: final semester results with PNGS/PNGK, trend, grade distribution, year summary, ranking, other exams and result slips (picture or PDF).
+- Sign in with Google.
+- Google Drive stays connected when `GOOGLE_CLIENT_SECRET` is set in Vercel (`api/google.js`).
+- New app icon and favicon.
+
+**Changed**
+- Supabase and Google public settings are built into `js/config.js`.
+- Settings icon is now a gear. Exam end time label is "Tamat".
+
+**Removed**
+- Marks page, assessment weight and score fields, and target grades.
+
+**Upgrading:** run `supabase.sql` again.
+
+## 4.0
+**Added**
+- Exams: exam time (start and end), note links, notes.
+- Marks page: weights, scores, target grade and the score still needed.
+- Semester history: archive, view and restore.
+- Offline mode, deadline reminders, calendar (.ics) export.
+- Document list syncs through Supabase; files sync through Google Drive.
+- Task checklists, links and deadline time; board view; quick search (Ctrl+K); focus timer; undo after delete.
+- Automatic light/dark theme.
+
+**Changed**
+- New visual design on every page; larger text on phones.
+- Code split into modules with Malay and English translation files and tests.
+- Supabase and Google settings can be built into `js/config.js`.
+- "Start new semester" now archives instead of deleting.
+- Personal names removed from the sample data.
+
+**Fixed**
+- Reset and import now warn that they affect all signed-in devices, and download a backup first.
+- A shared device no longer copies one account's records into another.
+- Long file notes are no longer cut to 24 characters in Google Drive.
+- Renaming a course code and deleting a file are now applied in Google Drive.
+- Background sync no longer redraws the page while you type.
+- A cloud refresh can no longer overwrite a change saved while it was loading.
+
+**Upgrading from 3.x:** run `supabase.sql` again.
+
 ## 3.1
 - PB-W. branding and refreshed responsive styling.
 - Editable personal display name + lecturer names.
