@@ -1,3 +1,4 @@
+import { duration } from '../js/core/dates.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { html } from '../js/core/html.js';
@@ -207,4 +208,12 @@ test('exam topics keep numbers 1-20 and read as ranges or a list', () => {
   assert.equal(formatTopics([1, 3, 4]), '1, 3, 4');
   assert.equal(formatTopics([1, 2, 5, 18, 19, 20]), '1, 2, 5, 18–20');
   assert.equal(formatTopics(undefined), '');
+});
+
+test('exam length needs a start and a later end', () => {
+  assert.deepEqual(duration('08:30', '10:00'), { hours: 1, minutes: 30 });
+  assert.deepEqual(duration('09:00', '11:00'), { hours: 2, minutes: 0 });
+  assert.deepEqual(duration('14:00', '14:45'), { hours: 0, minutes: 45 });
+  assert.equal(duration('10:00', ''), null);
+  assert.equal(duration('10:00', '09:00'), null);
 });

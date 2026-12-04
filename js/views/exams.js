@@ -1,5 +1,5 @@
 import { html } from '../core/html.js';
-import { daysUntil, formatTimeRange } from '../core/dates.js';
+import { daysUntil, formatTimeRange, duration } from '../core/dates.js';
 import { t, locale } from '../i18n/index.js';
 import { store, save } from '../store.js';
 import { formatTopics } from '../core/model.js';
@@ -15,9 +15,19 @@ function statusChip(exam) {
   return html`<span class="chip ${days < 0 ? 'bad' : days <= 14 ? 'warn' : 'info'}">${days < 0 ? t('exam.passed') : relativeDay(days)}</span>`;
 }
 
+function lengthText(exam) {
+  const length = duration(exam.time, exam.endTime);
+  if (!length) return '';
+  return [
+    length.hours ? t('exam.hours', { n: length.hours }) : '',
+    length.minutes ? t('exam.minutes', { n: length.minutes }) : ''
+  ].filter(Boolean).join(' ');
+}
+
 function card(exam) {
   const course = courseOf(exam.course);
   const range = formatTimeRange(exam.time, exam.endTime, locale());
+  const length = lengthText(exam);
   const topics = formatTopics(exam.topics);
   const hasNotes = exam.links.length || exam.notes;
   return html`<article class="card exam-card" style="--c:${course.color}">
@@ -28,7 +38,7 @@ function card(exam) {
       <div><h3>${course.name}</h3>${courseTag(exam.course)}</div>
       <div class="exam-facts">
         <span>${icon('calendar')}${exam.date ? date(exam.date, { day: 'numeric', month: 'long', year: 'numeric' }) : t('exam.noDate')}</span>
-        <span>${icon('clock')}${range || t('exam.noTime')}</span>
+        <span>${icon('clock')}${range || t('exam.noTime')}${length ? ` (${length})` : ''}</span>
         ${exam.venue ? html`<span>${icon('pin')}${exam.venue}</span>` : ''}
         ${topics ? html`<span>${icon('book')}${t('exam.topicList', { list: topics })}</span>` : ''}
       </div>

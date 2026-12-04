@@ -48,3 +48,11 @@ export function formatTimeRange(start, end, locale) {
   const to = formatTime(end, locale);
   return from && to ? `${from} – ${to}` : from;
 }
+
+/** Length between two times on the same day, or null if either is missing or the end is not later. */
+export function duration(start, end) {
+  if (!isTime(start) || !isTime(end)) return null;
+  const minutes = value => Number(value.slice(0, 2)) * 60 + Number(value.slice(3, 5));
+  const total = minutes(end) - minutes(start);
+  return total > 0 ? { hours: Math.floor(total / 60), minutes: total % 60 } : null;
+}

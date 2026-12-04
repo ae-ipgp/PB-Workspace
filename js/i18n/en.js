@@ -247,6 +247,8 @@ export default {
   "exam.topics": "Exam topics",
   "exam.topicsHelp": "Select the topic numbers being tested (1–20).",
   "exam.topicList": "Topic {list}",
+  "exam.hours": "{n} hr",
+  "exam.minutes": "{n} min",
   "exam.noteLinks": "Note links (if any)",
   "exam.noteLinksHelp": "For example a Gemini Notebook, Google Docs or Drive link to your notes.",
   "exam.notes": "Notes",

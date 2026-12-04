@@ -247,6 +247,8 @@ export default {
   "exam.topics": "Topik peperiksaan",
   "exam.topicsHelp": "Tekan nombor topik yang diuji (1–20).",
   "exam.topicList": "Topik {list}",
+  "exam.hours": "{n} jam",
+  "exam.minutes": "{n} minit",
   "exam.noteLinks": "Pautan nota (jika ada)",
   "exam.noteLinksHelp": "Contohnya pautan Gemini Notebook, Google Docs atau Drive bagi nota anda.",
   "exam.notes": "Catatan",

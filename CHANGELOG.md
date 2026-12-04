@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.4.1
+**Added**
+- Exam cards show how long the exam is, for example "1 jam 30 minit".
+
 ## 4.4
 **Added**
 - Exam topics (1–20) in the exam form, shown on the exam card as ranges or a list.
