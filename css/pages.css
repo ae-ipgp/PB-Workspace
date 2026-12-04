@@ -8,6 +8,9 @@
 .hero p { color: #dadffd; }
 .hero .btn { background: #fff; border-color: #fff; color: #1c2465; }
 .hero .btn.ghost { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .25); color: #fff; }
+/* The hero is dark in both themes, so hovering must not switch to the light ghost background. */
+.hero .btn:hover:not(:disabled) { background: #e4e8ff; border-color: #e4e8ff; }
+.hero .btn.ghost:hover:not(:disabled) { background: rgba(255, 255, 255, .24); border-color: rgba(255, 255, 255, .55); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .countdown { position: relative; z-index: 1; padding: 18px; border-radius: 18px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .18); }
 .countdown b { display: block; font-size: 44px; line-height: 1.05; letter-spacing: -.04em; }
@@ -120,11 +123,15 @@ button.agenda-row:hover { border-color: var(--primary); }
 .day.outside { background: transparent; opacity: .5; }
 .day.selected { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }
 .day-num { display: grid; place-items: center; width: 25px; height: 25px; font-size: 12.5px; font-weight: 750; border-radius: 50%; }
-.day.today .day-num { background: var(--primary); color: var(--on-primary); }
 .day-item { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 11px; font-weight: 650; }
 .day-item span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .day-item .mark { width: 7px; height: 7px; }
 .day-more { font-size: 11px; color: var(--muted); }
+/* Today fills the whole card. An inner ring shows when it is also the selected day. */
+.day.today { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.day.today.selected { box-shadow: inset 0 0 0 2px var(--primary), inset 0 0 0 3.5px var(--on-primary); }
+.day.today .day-more { color: var(--on-primary); }
+.day.today .mark { outline: 1.5px solid var(--on-primary); }
 @media (max-width: 1100px) { .cal-layout, .dash-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 680px) {
   .day { min-height: 54px; align-items: center; padding: 4px 1px; flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: flex-start; }
@@ -242,6 +249,7 @@ table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 750; }
 th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.mid, th.mid { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
 tr:last-child td { border-bottom: 0; }
 
 /* ---------- Semesters and settings ---------- */

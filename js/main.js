@@ -63,9 +63,9 @@ function frame(page, view) {
         <img class="brand-mark top-brand" src="./icons/icon.svg" alt="">
         <button type="button" class="search-trigger" data-action="search" aria-label="${t('search.title')}">${icon('search')}<span>${t('search.placeholder')}</span><kbd>Ctrl K</kbd></button>
         <div class="top-actions">
-          <button type="button" id="sync-chip" class="sync-chip ${status.tone}" data-action="account" aria-label="${t('account.title')}: ${status.text}" title="${status.text}"><i></i><span>${status.text}</span></button>
+          <button type="button" id="sync-chip" class="sync-chip ${status.tone}" data-action="account" aria-label="${t('account.title')}: ${status.text}" title="${status.text}"><span class="sync-icon">${icon(status.icon)}<i></i></span><span class="sync-text">${status.text}</span></button>
           <button type="button" class="icon-btn" data-action="alerts" aria-label="${t('alerts.title')} (${count})" title="${t('alerts.title')}">${icon('bell')}${count ? html`<span class="dot">${count}</span>` : ''}</button>
-          <button type="button" class="icon-btn hide-sm" data-action="toggle-language" aria-label="Bahasa / Language" title="Bahasa / Language">${language() === 'ms' ? 'EN' : 'BM'}</button>
+          <button type="button" class="icon-btn" data-action="toggle-language" aria-label="Bahasa / Language" title="Bahasa / Language">${language() === 'ms' ? 'EN' : 'BM'}</button>
           <button type="button" class="icon-btn" data-action="toggle-theme" aria-label="${t('settings.theme')}" title="${t('settings.theme')}">${icon(darkTheme() ? 'sun' : 'moon')}</button>
         </div>
       </header>
@@ -115,7 +115,9 @@ function updateStatus() {
   const status = syncLabel();
   chip.className = `sync-chip ${status.tone}`;
   chip.title = status.text;
-  chip.querySelector('span').textContent = status.text;
+  chip.setAttribute('aria-label', `${t('account.title')}: ${status.text}`);
+  chip.querySelector('.sync-icon svg').outerHTML = icon(status.icon).toString();
+  chip.querySelector('.sync-text').textContent = status.text;
 }
 
 /* ---------- Documents follow you between devices ---------- */
@@ -165,8 +167,7 @@ function openMore() {
     title: t('nav.more'),
     body: html`<div class="more-grid">${PAGES.filter(([name]) => !TAB_PAGES.includes(name)).map(([name, glyph]) => html`
       <button type="button" class="btn" data-action="nav" data-page="${name}">${icon(glyph)}${t(`nav.${name}`)}</button>`)}
-      <button type="button" class="btn" data-action="focus-open">${icon('timer')}${t('focus.title')}</button>
-      <button type="button" class="btn" data-action="toggle-language">${language() === 'ms' ? 'English' : 'Bahasa Melayu'}</button></div>`
+      <button type="button" class="btn" data-action="focus-open">${icon('timer')}${t('focus.title')}</button></div>`
   });
 }
 

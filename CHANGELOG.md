@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.2.1
+**Fixed**
+- Light mode: buttons on the dashboard banner stay readable when hovered.
+
+**Changed**
+- The language button is in the header on every screen size, no longer under "Lagi".
+- The account button shows a sign-in or person icon with a sync status badge.
+- Today fills its whole calendar card.
+- Marks, credit, grade and grade point columns are centred.
+
 ## 4.2
 **Added**
 - PPISMP (3 semesters) and PISMP (12 semesters) programmes with the August–December, January–May and June–July terms.

@@ -93,9 +93,9 @@ function scale() {
   return html`<details class="card scale-card"><summary>${t('result.scale')}</summary>
     <p class="muted">${t('result.scaleNote')}</p>
     <div class="scale-grid">
-      <div class="table-wrap"><table><thead><tr><th class="num">${t('result.marksRange')}</th><th>${t('result.grade')}</th><th class="num">${t('result.points')}</th><th>${t('result.remark')}</th></tr></thead>
-        <tbody>${GRADE_SCALE.map((g, i) => html`<tr><td class="num">${g.min}–${i ? GRADE_SCALE[i - 1].min - 1 : 100}</td><td><b>${g.grade}</b></td>
-          <td class="num">${g.points.toFixed(2)}</td><td>${t(`remark.${g.remark}`)}</td></tr>`)}</tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th class="mid">${t('result.marksRange')}</th><th class="mid">${t('result.grade')}</th><th class="mid">${t('result.points')}</th><th>${t('result.remark')}</th></tr></thead>
+        <tbody>${GRADE_SCALE.map((g, i) => html`<tr><td class="mid">${g.min}–${i ? GRADE_SCALE[i - 1].min - 1 : 100}</td><td class="mid"><b>${g.grade}</b></td>
+          <td class="mid">${g.points.toFixed(2)}</td><td>${t(`remark.${g.remark}`)}</td></tr>`)}</tbody></table></div>
       <div class="class-tables">${PROGRAMME_NAMES.map(name => {
         const bands = PROGRAMMES[name].classes;
         return html`<table><thead><tr><th>${name}</th><th class="num">PNGK</th></tr></thead>
@@ -120,9 +120,9 @@ function card(s) {
       <div class="result-figures"><div><span>PNGS</span><b>${two(gpaOf(r))}</b></div><div><span>PNGK</span><b>${s.estimated ? '≈ ' : ''}${two(s.cgpa)}</b></div></div></div>
     ${r.outcome || failed ? html`<div class="row">${r.outcome ? html`<span class="chip">${r.outcome}</span>` : ''}
       ${failed ? html`<span class="chip bad">${icon('alert')}${t('result.failed', { n: failed })}</span>` : ''}</div>` : ''}
-    ${r.subjects.length ? html`<div class="table-wrap"><table><thead><tr><th>${t('result.subject')}</th><th class="num">${t('result.credit')}</th><th class="num">${t('result.grade')}</th><th class="num">${t('result.points')}</th></tr></thead>
-      <tbody>${r.subjects.map(x => html`<tr><td>${x.code ? html`<b>${x.code}</b> ` : ''}${x.name}</td><td class="num">${x.credit ?? '—'}</td>
-        <td class="num"><b class="${isFail(x.grade) ? 'grade-fail' : ''}">${x.grade || '—'}</b></td><td class="num">${pointsFor(x.grade) === null ? '—' : pointsFor(x.grade).toFixed(2)}</td></tr>`)}</tbody></table></div>` : ''}
+    ${r.subjects.length ? html`<div class="table-wrap"><table><thead><tr><th>${t('result.subject')}</th><th class="mid">${t('result.credit')}</th><th class="mid">${t('result.grade')}</th><th class="mid">${t('result.points')}</th></tr></thead>
+      <tbody>${r.subjects.map(x => html`<tr><td>${x.code ? html`<b>${x.code}</b> ` : ''}${x.name}</td><td class="mid">${x.credit ?? '—'}</td>
+        <td class="mid"><b class="${isFail(x.grade) ? 'grade-fail' : ''}">${x.grade || '—'}</b></td><td class="mid">${pointsFor(x.grade) === null ? '—' : pointsFor(x.grade).toFixed(2)}</td></tr>`)}</tbody></table></div>` : ''}
     ${r.notes ? html`<p class="result-notes">${r.notes}</p>` : ''}
     ${files.length ? html`<div class="rows">${files.map(fileRow)}</div>` : html`<p class="muted">${t('result.noSlip')}</p>`}
     <div class="row"><button type="button" class="btn sm" data-action="edit-result" data-id="${r.id}">${icon('edit')}${t('common.edit')}</button>

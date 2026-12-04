@@ -12,7 +12,12 @@ import { openModal, closeModal, confirmDialog } from './modal.js';
 import { toast } from './toast.js';
 import { icon } from './icons.js';
 
+/** What the account button in the header shows: an icon, a status colour and a description. */
 export function syncLabel() {
+  return { icon: sync.user ? 'user' : 'login', ...syncState() };
+}
+
+function syncState() {
   if (conflictCount()) return { tone: 'warn', text: t('sync.review') };
   if (needsSqlUpdate() || rejectedCount()) return { tone: 'warn', text: t('sync.attention') };
   switch (sync.status) {

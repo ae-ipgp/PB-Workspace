@@ -12,7 +12,7 @@ import { confirmDialog } from '../ui/modal.js';
 import { toast } from '../ui/toast.js';
 import { icon } from '../ui/icons.js';
 
-export const APP_VERSION = '4.2';
+export const APP_VERSION = '4.2.1';
 let installPrompt = null;
 
 export function captureInstall(rerender) {
