@@ -225,3 +225,11 @@ test('a course keeps only a safe Classroom link', () => {
   assert.equal(link('javascript:alert(1)'), '');
   assert.equal(link(undefined), '');
 });
+
+test('the slip totals are kept and win over the subjects', () => {
+  const { results } = normalizeData({ results: [{ id: 's', number: 1, points: 30, credits: 10, totalPoints: 66, totalCredits: 20, rank: 3,
+    subjects: [{ credit: 3, grade: 'A+' }] }] });
+  assert.equal('rank' in results[0], false);
+  const programme = summarize(results).programmes[0];
+  assert.deepEqual([programme.semesters[0].gpa, programme.cgpa, programme.credits, programme.estimated], [3, 3.3, 20, false]);
+});

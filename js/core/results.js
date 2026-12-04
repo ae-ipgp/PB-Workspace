@@ -17,7 +17,7 @@ export function ratio(quality, credits) {
 /** Subjects that count towards the average: a grade and some credit hours. Failures count too. */
 const counted = subjects => (subjects || []).filter(s => pointsFor(s.grade) !== null && s.credit > 0);
 const qualityOfSubjects = list => sum(list, s => s.credit * pointsFor(s.grade));
-export const countedCredits = result => sum(counted(result.subjects), s => s.credit) || result.credits || 0;
+export const countedCredits = result => result.credits ?? sum(counted(result.subjects), s => s.credit);
 
 export function calculatedGpa(subjects) {
   const list = counted(subjects);
@@ -26,10 +26,21 @@ export function calculatedGpa(subjects) {
 }
 
 /** The figure printed on the result slip wins over our own calculation. */
-export const gpaOf = result => result.gpa ?? calculatedGpa(result.subjects);
+export const gpaOf = result => result.gpa ?? fromTotals(result.points, result.credits) ?? calculatedGpa(result.subjects);
+
+const fromTotals = (points, credits) => (points != null && credits ? ratio(points, credits) : null);
+
+/** This semester's grade points, credit hours and average, worked out from the subjects. */
+export function subjectTotals(subjects) {
+  const list = counted(subjects);
+  return list.length
+    ? { points: qualityOfSubjects(list), credits: sum(list, s => s.credit), gpa: calculatedGpa(subjects) }
+    : null;
+}
 
 /** Total grade points ("jumlah nilai gred") behind a semester's PNGS. */
 function qualityOf(result, gpa, credits) {
+  if (result.points != null) return result.points;
   const exact = qualityOfSubjects(counted(result.subjects));
   return exact && calculatedGpa(result.subjects) === gpa ? exact : gpa * credits;
 }
@@ -71,10 +82,11 @@ function programmeSummary(program, results) {
       if (year) years.set(year, [...(years.get(year) || []), row]);
     }
     const running = average(graded);
+    const slip = result.cgpa ?? fromTotals(result.totalPoints, result.totalCredits);
     return {
       result, gpa, credits,
-      cgpa: result.cgpa ?? running.value,
-      estimated: result.cgpa === null && running.estimated
+      cgpa: slip ?? running.value,
+      estimated: slip === null && running.estimated
     };
   });
   const latest = [...semesters].reverse().find(s => s.cgpa !== null);
@@ -84,7 +96,7 @@ function programmeSummary(program, results) {
     program, semesters, total,
     cgpa: latest?.cgpa ?? null,
     estimated: latest?.estimated || false,
-    credits: sum(semesters, s => s.credits),
+    credits: semesters.at(-1)?.result.totalCredits ?? sum(semesters, s => s.credits),
     standing: standing(program, latest?.cgpa ?? null),
     complete: semesters.length >= total,
     years: [...years.entries()].sort((a, b) => a[0] - b[0]).map(([year, rows]) => {

@@ -187,7 +187,8 @@ export function normalizeResult(r) {
       .filter(s => s.code || s.name || s.grade)
       .slice(0, 30),
     gpa: numberOrNull(r.gpa, 4), cgpa: numberOrNull(r.cgpa, 4), credits: numberOrNull(r.credits, 60),
-    rank: wholeNumber(r.rank, 100000), rankTotal: wholeNumber(r.rankTotal, 100000),
+    // With gpa, cgpa and credits above: the totals table printed on the result slip.
+    points: numberOrNull(r.points, 240), totalPoints: numberOrNull(r.totalPoints, 2000), totalCredits: numberOrNull(r.totalCredits, 500),
     outcome: text(r.outcome, 120), notes: text(r.notes, 2000)
   };
 }

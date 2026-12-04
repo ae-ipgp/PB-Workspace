@@ -6,7 +6,7 @@ import {
   setTaskFlags, MAX_TOPIC, renameCourse, deleteCourse, currentDocuments, archiveSemester, normalizeResult,
   TASK_TYPES, DOC_CATEGORIES, COURSE_COLORS, RESULT_CATEGORY
 } from '../core/model.js';
-import { GRADES, PROGRAMME_NAMES, nextSlot, calculatedGpa } from '../core/results.js';
+import { GRADES, PROGRAMME_NAMES, nextSlot, calculatedGpa, subjectTotals } from '../core/results.js';
 import { PROGRAMMES } from '../config.js';
 import { t } from '../i18n/index.js';
 import { store, save } from '../store.js';
@@ -265,12 +265,20 @@ const readSubjects = form => [...form.querySelectorAll('.subject-row')]
   }))
   .filter(s => s.code || s.name || s.grade);
 
-/** Live "calculated PNGS" under the subject list. */
+/** What a passing slip says; the user rewrites it if theirs differs. */
+const USUAL_OUTCOME = 'Lulus, teruskan pengajian';
+
+/** One block of the slip's totals table: this examination and cumulative. */
+const slipPair = (title, first, firstValue, second, secondValue) => html`<fieldset class="slip-group"><legend>${title}</legend>
+  <div class="slip-pair">${input(first, t('result.thisExam'), firstValue, { type: 'number' })}${input(second, t('result.cumulativeSlip'), secondValue, { type: 'number' })}</div></fieldset>`;
+
+/** Live totals under the subject list. */
 function showGpa(form) {
   const out = form?.querySelector('#calc-gpa');
   if (!out) return;
-  const value = calculatedGpa(readSubjects(form));
-  out.textContent = value === null ? t('result.calcNone') : t('result.calc', { gpa: value.toFixed(2) });
+  const totals = subjectTotals(readSubjects(form));
+  out.textContent = totals === null ? t('result.calcNone')
+    : t('result.calc', { points: totals.points.toFixed(2), credits: totals.credits, gpa: totals.gpa.toFixed(2) });
 }
 
 export const resultInputs = { 'result-subjects': element => showGpa(element.closest('form')) };
@@ -292,7 +300,7 @@ export function openResultForm(id, { focusFiles = false } = {}) {
   const existing = store.data.results.find(r => r.id === id);
   // A new record starts at the first semester not yet recorded: PISMP once PPISMP is complete.
   const slot = nextSlot(store.data.results) || { program: 'PISMP', number: 1 };
-  const d = existing || normalizeResult({ id: 'new', ...slot, subjects: [] });
+  const d = existing || normalizeResult({ id: 'new', ...slot, subjects: [], outcome: USUAL_OUTCOME });
   const files = store.data.documents.filter(f => f.resultId === existing?.id);
   const panel = openModal({
     title: t(existing ? 'result.edit' : 'result.new'),
@@ -307,10 +315,12 @@ export function openResultForm(id, { focusFiles = false } = {}) {
           ${store.data.courses.length ? html`<button type="button" class="btn sm ghost" data-action="use-courses">${icon('book')}${t('result.useCourses')}</button>` : ''}</div>
         <p class="help" id="calc-gpa"></p></div>
       <fieldset><legend>${t('result.fromSlip')}</legend>
-        <div class="grid-3">${input('gpa', 'PNGS', d.gpa, { type: 'number' })}${input('cgpa', 'PNGK', d.cgpa, { type: 'number' })}${input('credits', t('result.credits'), d.credits, { type: 'number' })}</div>
+        <div class="slip-totals">
+          ${slipPair(t('result.totalPoints'), 'points', d.points, 'totalPoints', d.totalPoints)}
+          ${slipPair(t('result.totalCredits'), 'credits', d.credits, 'totalCredits', d.totalCredits)}
+          ${slipPair(t('result.averagePoints'), 'gpa', d.gpa, 'cgpa', d.cgpa)}</div>
         <p class="help">${t('result.fromSlipHelp')}</p>
-        ${input('outcome', t('result.outcome'), d.outcome, { max: 120, placeholder: t('result.outcomeHint') })}
-        <div class="grid-2">${input('rank', t('result.rank'), d.rank, { type: 'number' })}${input('rankTotal', t('result.rankTotal'), d.rankTotal, { type: 'number' })}</div></fieldset>
+        ${input('outcome', t('result.outcome'), d.outcome, { max: 120, placeholder: t('result.outcomeHint') })}</fieldset>
       <div class="grid-2">${input('date', t('result.date'), d.date, { type: 'date' })}
         ${input('session', t('result.session'), d.session, { max: 40, placeholder: t('result.sessionHint') })}</div>
       <div class="field"><label for="f-slips">${t('result.slips')}</label><div class="dropzone">${icon('upload')}
@@ -326,11 +336,11 @@ export function openResultForm(id, { focusFiles = false } = {}) {
         return element.validity.badInput || (element.value !== '' && numberOrNull(element.value, 100000) === null) ? NaN : numberOrNull(element.value, 100000);
       };
       const subjects = readSubjects(form);
-      const [gpa, cgpa, credits, rank, rankTotal] = ['gpa', 'cgpa', 'credits', 'rank', 'rankTotal'].map(number);
+      const [gpa, cgpa, points, totalPoints, credits, totalCredits] = ['gpa', 'cgpa', 'points', 'totalPoints', 'credits', 'totalCredits'].map(number);
       if ([gpa, cgpa].some(v => Number.isNaN(v) || v > 4)) return t('error.gpa');
-      if (credits !== null && !(credits <= 60)) return t('error.number');
-      if ([rank, rankTotal].some(v => v !== null && (!Number.isInteger(v) || v < 1)) || (rank && rankTotal && rank > rankTotal)) return t('error.rank');
-      if (gpa === null && calculatedGpa(subjects) === null) return t('error.resultEmpty');
+      const outside = (value, max) => value !== null && !(value <= max);
+      if (outside(points, 240) || outside(totalPoints, 2000) || outside(credits, 60) || outside(totalCredits, 500)) return t('error.number');
+      if (gpa === null && !(points !== null && credits) && calculatedGpa(subjects) === null) return t('error.resultEmpty');
       const slips = [...form.elements.slips.files];
       if (slips.length > 10) return t('error.tooMany');
       if (slips.some(f => f.size > MAX_FILE_BYTES)) return t('error.fileSize');
@@ -344,7 +354,7 @@ export function openResultForm(id, { focusFiles = false } = {}) {
       const resultId = existing?.id || newId('r');
       const record = normalizeResult({
         id: resultId, program, number: semesterNumber, session: value('session'), outcome: value('outcome'),
-        date: value('date'), subjects, gpa, cgpa, credits, rank, rankTotal, notes: value('notes')
+        date: value('date'), subjects, gpa, cgpa, points, totalPoints, credits, totalCredits, notes: value('notes')
       });
       // Save the files first: if the device is full, nothing is half recorded.
       const added = [];

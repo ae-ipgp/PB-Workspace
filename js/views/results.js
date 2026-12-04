@@ -85,7 +85,7 @@ function years(list) {
 function ranking(list) {
   return html`<section class="card"><div class="card-head"><h2>${t('result.ranking')}</h2></div>
     <ol class="rank-list">${list.map((s, i) => html`<li><span class="rank-no ${i === 0 ? 'first' : ''}">${i + 1}</span>
-      <span>${resultName(s.result)}${s.result.rank ? html`<small>${t('result.classPlace', { rank: s.result.rank, total: s.result.rankTotal || '?' })}</small>` : ''}</span>
+      <span>${resultName(s.result)}</span>
       <b>${two(s.gpa)}</b></li>`)}</ol></section>`;
 }
 
@@ -111,8 +111,7 @@ function card(s) {
   const facts = [
     r.session || termLabel(r.program, r.number),
     r.date ? t('result.dated', { date: date(r.date, { day: 'numeric', month: 'short', year: 'numeric' }) }) : '',
-    countedCredits(r) ? t('result.creditHours', { n: countedCredits(r) }) : '',
-    r.rank ? t('result.classPlace', { rank: r.rank, total: r.rankTotal || '?' }) : ''
+    countedCredits(r) ? t('result.creditHours', { n: countedCredits(r) }) : ''
   ].filter(Boolean);
   const failed = r.subjects.filter(x => isFail(x.grade)).length;
   return html`<article class="card result-card">

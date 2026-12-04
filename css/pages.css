@@ -233,7 +233,6 @@ button.agenda-row:hover { border-color: var(--primary); }
 .grade-bars .bar > span { background: var(--s-completed); }
 .rank-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
 .rank-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 11px; font-size: 13px; }
-.rank-list small { display: block; color: var(--muted); font-size: 12px; }
 .rank-no { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--surface-2); font-weight: 800; font-size: 12px; }
 .rank-no.first { background: var(--warn-soft); color: var(--warn); }
 .scale-card { margin-top: 18px; }

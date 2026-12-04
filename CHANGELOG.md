@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.5.1
+**Changed**
+- The result form follows the slip: Jumlah nilai gred, Jumlah kredit and Purata nilai gred, each for this examination and cumulative.
+- A new result starts with "Lulus, teruskan pengajian" as its outcome.
+
+**Removed**
+- Position in class and class size.
+
 ## 4.5
 **Added**
 - Google Classroom link for each course, opened from the course card.

@@ -55,6 +55,10 @@ a.chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .field textarea { min-height: 88px; resize: vertical; }
 .input:focus, .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); outline: 3px solid var(--primary-soft); outline-offset: 0; }
 select.input { min-height: 40px; padding: 7px 10px; font-size: 13px; font-weight: 600; max-width: 100%; }
+.slip-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.slip-totals .slip-group { padding: 8px 10px 10px; }
+.slip-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: end; }
+@media (max-width: 700px) { .slip-totals { grid-template-columns: minmax(0, 1fr); } }
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 460px) { .grid-3 { grid-template-columns: 1fr; } }
