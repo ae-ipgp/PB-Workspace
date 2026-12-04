@@ -1,7 +1,7 @@
 // Academic records <-> Supabase. Each account keeps its own copy of the data on a shared device.
 import { CONFIG } from '../config.js';
 import { cleanUrl, isSupabaseUrl, isPublicSupabaseKey } from '../core/keys.js';
-import { clone, emptyData, sampleData, normalizeData } from '../core/model.js';
+import { clone, emptyData, normalizeData } from '../core/model.js';
 import { queueChanges, queueAll, mergeRemote, accountAction, stable } from '../core/sync-core.js';
 import { store, replaceData, readJSON, writeJSON } from '../store.js';
 import { forget as forgetDrive, readQueue, writeQueue } from './drive.js';
@@ -158,7 +158,7 @@ export async function logout({ wipe = false } = {}) {
   versions = {};
   sync.pending = new Map();
   writeQueue({ trash: [], update: [] });
-  replaceData(sampleData());
+  replaceData(emptyData());
   baseline = clone(store.data);
   persistState();
   hooks.account();

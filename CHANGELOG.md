@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.8
+**Added**
+- Each person can set their IPG campus and intake year (Tetapan, "Kampus dan ambilan").
+
+**Changed**
+- A new user starts with an empty workspace.
+- "Set semula contoh" is now "Kosongkan rekod".
+
 ## 4.7.2
 **Changed**
 - Elective courses show "(Elektif)" after their name on every page.

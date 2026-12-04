@@ -1,7 +1,8 @@
+import { sampleData } from './sample.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { stable, queueChanges, mergeRemote, accountAction } from '../js/core/sync-core.js';
-import { clone, sampleData, emptyData } from '../js/core/model.js';
+import { clone, emptyData } from '../js/core/model.js';
 
 const row = (type, id, payload, revision = 1, deleted = false) => ({ entity_type: type, entity_id: id, payload, revision, deleted });
 

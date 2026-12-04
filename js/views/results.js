@@ -1,6 +1,6 @@
 // Examination results for PPISMP and PISMP: totals, trend, rankings and result slips.
 import { html } from '../core/html.js';
-import { summarize, gpaOf, pointsFor, isFail, nextSlot, countedCredits, PROGRAMME_NAMES } from '../core/results.js';
+import { summarize, gpaOf, pointsFor, isFail, nextSlot, countedCredits, intakeOf, PROGRAMME_NAMES } from '../core/results.js';
 import { GRADE_SCALE, PROGRAMMES } from '../config.js';
 import { t } from '../i18n/index.js';
 import { store, save } from '../store.js';
@@ -24,7 +24,7 @@ const opened = new Set();
 const tile = (label, value, note) => html`<div class="card result-tile"><span>${label}</span><strong>${value}</strong>${note ? html`<small>${note}</small>` : ''}</div>`;
 
 function overview(p) {
-  const { intake } = PROGRAMMES[p.program];
+  const intake = intakeOf(p.program);
   return html`<h2 class="group-title">${p.program} · ${intake}–${intake + Math.ceil(p.total / 3)}
       ${p.complete ? html`<span class="chip ok">${icon('check')}${t('result.complete')}</span>` : ''}</h2>
     <div class="result-tiles">

@@ -1,3 +1,6 @@
+import { emptyData, DEFAULT_CAMPUS } from '../js/core/model.js';
+import { setIntake, intakeOf } from '../js/core/results.js';
+import { sampleData } from './sample.js';
 import { courseTitle } from '../js/core/model.js';
 import { creditFromCode, cumulativeTotals, currentSlot } from '../js/core/results.js';
 import { deletedInDrive } from '../js/core/sync-core.js';
@@ -8,7 +11,7 @@ import assert from 'node:assert/strict';
 import { html } from '../js/core/html.js';
 import { daysBetween, weekStart, addDays } from '../js/core/dates.js';
 import {
-  sampleData, normalizeData, normalizeTask, normalizeExam, safeUrl, validateImported, counts,
+  normalizeData, normalizeTask, normalizeExam, safeUrl, validateImported, counts,
   renameCourse, deleteCourse, archiveSemester, restoreSemester, normalizeTopics, formatTopics } from '../js/core/model.js';
 import { summarize, calculatedGpa, standing, nextSlot, termOf, ratio, planImport } from '../js/core/results.js';
 import { agenda, unsentAlerts, workload } from '../js/core/reminders.js';
@@ -266,4 +269,13 @@ test('elective courses end in (Elektif), once', () => {
   assert.equal(courseTitle({ name: 'Asas Pendidikan Khas', elective: true }, 'Elektif'), 'Asas Pendidikan Khas (Elektif)');
   assert.equal(courseTitle({ name: 'Asas (Elektif)', elective: true }, 'Elektif'), 'Asas (Elektif)');
   assert.equal(courseTitle({ name: 'Asas', elective: false }, 'Elektif'), 'Asas');
+});
+
+test('a new user starts empty and can have their own intake and campus', () => {
+  const fresh = emptyData();
+  assert.deepEqual([fresh.courses.length, fresh.tasks.length, fresh.profile.campus, fresh.profile.intake], [0, 0, DEFAULT_CAMPUS, 2025]);
+  setIntake(2027);
+  assert.deepEqual([intakeOf('PPISMP'), intakeOf('PISMP'), termOf('PPISMP', 1).calendarYear], [2027, 2028, 2027]);
+  assert.deepEqual(currentSlot('2027-09-01'), { program: 'PPISMP', number: 1 });
+  setIntake();
 });

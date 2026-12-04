@@ -5,7 +5,7 @@ import { today } from '../core/dates.js';
 import {
   newId, safeUrl, numberOrNull, normalizeTask, normalizeExam, normalizeCourse, normalizeDocument,
   setTaskFlags, MAX_TOPIC, renameCourse, deleteCourse, currentDocuments, archiveSemester, normalizeResult,
-  TASK_TYPES, DOC_CATEGORIES, COURSE_COLORS, RESULT_CATEGORY
+  TASK_TYPES, DOC_CATEGORIES, COURSE_COLORS, RESULT_CATEGORY, DEFAULT_CAMPUS
 } from '../core/model.js';
 import { GRADES, PROGRAMME_NAMES, nextSlot, calculatedGpa, subjectTotals, cumulativeTotals, creditFromCode, ratio } from '../core/results.js';
 import { PROGRAMMES } from '../config.js';
@@ -439,13 +439,18 @@ export function openProfileForm() {
   openModal({
     title: t('settings.profile'),
     body: html`${input('displayName', t('settings.displayName'), store.data.profile.displayName, { max: 90 })}
-      ${input('semesterName', t('semester.name'), store.data.profile.semesterName, { max: 60, placeholder: t('semester.nameHint') })}`,
+      ${input('semesterName', t('semester.name'), store.data.profile.semesterName, { max: 60, placeholder: t('semester.nameHint') })}
+      ${input('campus', t('settings.campus'), store.data.profile.campus, { max: 80, placeholder: DEFAULT_CAMPUS })}
+      ${select('intake', t('settings.intake'), Array.from({ length: 15 }, (_, i) => 2018 + i)
+        .map(year => [String(year), `PPISMP ${year} · PISMP ${year + PROGRAMMES.PISMP.intake - PROGRAMMES.PPISMP.intake}`]), String(store.data.profile.intake))}`,
     actions: footer(false, '', '', t('common.save')),
     onSubmit: form => {
       store.data.profile = {
         ...store.data.profile,
         displayName: form.elements.displayName.value.trim(),
-        semesterName: form.elements.semesterName.value.trim()
+        semesterName: form.elements.semesterName.value.trim(),
+        campus: form.elements.campus.value.trim() || DEFAULT_CAMPUS,
+        intake: Number(form.elements.intake.value)
       };
       save();
       toast(t('toast.saved'));

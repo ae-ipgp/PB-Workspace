@@ -1,8 +1,9 @@
 import { html } from '../core/html.js';
-import { sampleData, clone } from '../core/model.js';
+import { clone } from '../core/model.js';
 import { t, language } from '../i18n/index.js';
 import { store, save, savePrefs } from '../store.js';
 import { sync } from '../services/sync.js';
+import { intakeOf } from '../core/results.js';
 import { clientId, builtInClient } from '../services/drive.js';
 import { drivePanel } from './documents.js';
 import { exportBackup, readBackup, restoreBackup } from '../services/backup.js';
@@ -16,7 +17,7 @@ import { icon } from '../ui/icons.js';
 
 const semesterNow = () => store.data.profile.semesterName || currentSemesterName();
 
-export const APP_VERSION = '4.7.2';
+export const APP_VERSION = '4.8';
 let installPrompt = null;
 
 export function captureInstall(rerender) {
@@ -48,6 +49,7 @@ export function render() {
     <div class="settings-grid">
       ${group(t('settings.general'), html`
         ${setting(t('settings.displayName'), profile.displayName || '—', button('edit-profile', t('common.edit'), 'edit'))}
+        ${setting(t('settings.study'), `${profile.campus} · PPISMP ${intakeOf('PPISMP')} · PISMP ${intakeOf('PISMP')}`, button('edit-profile', t('common.edit'), 'edit'))}
         ${setting(t('settings.language'), '', choices('set-language', language(), [['ms', 'BM'], ['en', 'EN']]))}
         ${setting(t('settings.theme'), '', choices('set-theme', store.prefs.theme, [['light', t('theme.light')], ['dark', t('theme.dark')], ['auto', t('theme.auto')]]))}`)}
       ${reminders()}
@@ -67,7 +69,7 @@ export function render() {
         ${setting(t('app.install'), standalone ? t('app.installed') : t('app.installHelp'), installPrompt ? button('install-app', t('app.install'), 'download', 'primary') : '')}
         ${setting(t('app.offline'), navigator.serviceWorker?.controller ? t('app.offlineReady') : t('app.offlinePending'))}
         ${setting(t('app.shortcut'), t('app.shortcutHelp'))}
-        ${setting('PB Workspace', `${t('app.version')} ${APP_VERSION} · IPG Kampus Kota Bharu`)}`)}
+        ${setting('PB Workspace', `${t('app.version')} ${APP_VERSION} · ${profile.campus}`)}`)}
     </div>`;
 }
 
@@ -94,10 +96,9 @@ export const actions = {
     });
     if (!ok) return;
     try { await exportBackup(); } catch (error) { return toast(`${t('error.export')} ${error.message}`); }
-    const sample = sampleData();
-    // Semester history, exam results and your name are not part of the sample, so they are kept.
+    // Semester history, exam results and your profile are kept.
     Object.assign(store.data, {
-      courses: sample.courses, tasks: sample.tasks, exams: sample.exams,
+      courses: [], tasks: [], exams: [],
       documents: clone(store.data.documents.filter(d => d.semesterId || d.resultId))
     });
     save();

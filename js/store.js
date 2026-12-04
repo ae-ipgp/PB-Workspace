@@ -1,5 +1,6 @@
 // Local state: academic data and device preferences.
-import { normalizeData, sampleData } from './core/model.js';
+import { normalizeData, emptyData } from './core/model.js';
+import { setIntake } from './core/results.js';
 
 export const DATA_KEY = 'pb-workspace-ipg-v1';
 const PREF_KEY = 'pb-workspace-ipg-preferences-v2';
@@ -31,6 +32,7 @@ const listeners = new Set();
 export const onChange = listener => listeners.add(listener);
 
 function persist() {
+  setIntake(store.data.profile.intake);
   store.storageOk = writeJSON(DATA_KEY, store.data);
 }
 
@@ -47,7 +49,8 @@ export function loadStore() {
     } catch { /* storage full: the original stays until the next save */ }
   }
   const usable = parsed && Array.isArray(parsed.courses) && Array.isArray(parsed.tasks) && Array.isArray(parsed.exams);
-  store.data = usable ? normalizeData(parsed) : sampleData();
+  store.data = usable ? normalizeData(parsed) : emptyData();
+  setIntake(store.data.profile.intake);
   if (!saved) persist();
 }
 

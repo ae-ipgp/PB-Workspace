@@ -5,6 +5,11 @@ import { GRADE_SCALE, PROGRAMMES, PASS_POINTS } from '../config.js';
 export const GRADES = GRADE_SCALE.map(g => g.grade);
 export const PROGRAMME_NAMES = Object.keys(PROGRAMMES);
 
+// Whose calendar this is: set from the profile. PISMP follows PPISMP by the same gap as in the settings.
+let ppismpIntake = PROGRAMMES.PPISMP.intake;
+export const setIntake = year => { ppismpIntake = year || PROGRAMMES.PPISMP.intake; };
+export const intakeOf = programme => ppismpIntake + PROGRAMMES[programme].intake - PROGRAMMES.PPISMP.intake;
+
 export const pointsFor = grade => GRADE_SCALE.find(g => g.grade === grade)?.points ?? null;
 export const isFail = grade => pointsFor(grade) !== null && pointsFor(grade) < PASS_POINTS;
 const sum = (list, value) => list.reduce((total, item) => total + value(item), 0);
@@ -80,7 +85,7 @@ export function currentSlot(day) {
   const term = month >= 8 ? 1 : month <= 5 ? 2 : 3;
   const academic = term === 1 ? year : year - 1;
   for (const program of PROGRAMME_NAMES) {
-    const number = (academic - PROGRAMMES[program].intake) * 3 + term;
+    const number = (academic - intakeOf(program)) * 3 + term;
     if (number >= 1 && number <= PROGRAMMES[program].semesters) return { program, number };
   }
   return null;
@@ -104,7 +109,7 @@ export function termOf(programme, number) {
   if (!number || !PROGRAMMES[programme]) return null;
   const year = Math.ceil(number / 3);
   const term = ((number - 1) % 3) + 1;
-  return { year, term, calendarYear: PROGRAMMES[programme].intake + year - 1 + (term > 1 ? 1 : 0) };
+  return { year, term, calendarYear: intakeOf(programme) + year - 1 + (term > 1 ? 1 : 0) };
 }
 
 /** Weighted by credit hours; if any semester has none, a plain average flagged as an estimate. */

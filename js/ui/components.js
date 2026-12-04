@@ -23,7 +23,7 @@ export function relativeDay(days) {
 export function pageHead(title, subtitle, actions) {
   const name = store.data.profile.displayName;
   return html`<div class="page-head"><div>
-      <p class="eyebrow">${name ? `${name} • ` : ''}IPG Kampus Kota Bharu</p>
+      <p class="eyebrow">${name ? `${name} • ` : ''}${store.data.profile.campus}</p>
       <h1>${title}</h1>${subtitle ? html`<p class="subtitle">${subtitle}</p>` : ''}</div>
     ${actions ? html`<div class="head-actions">${actions}</div>` : ''}</div>`;
 }

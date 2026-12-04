@@ -52,7 +52,7 @@ function frame(page, view) {
   const status = syncLabel();
   const inMore = !TAB_PAGES.includes(page);
   return html`<aside class="side">
-      <div class="brand"><img class="brand-mark" src="./icons/icon.svg" alt=""><div><strong>PB Workspace</strong><small>IPG Kampus Kota Bharu</small></div></div>
+      <div class="brand"><img class="brand-mark" src="./icons/icon.svg" alt=""><div><strong>PB Workspace</strong><small>${store.data.profile.campus}</small></div></div>
       <nav class="side-nav" aria-label="${t('nav.main')}">${PAGES.map(([name, glyph]) => html`
         <button type="button" class="nav-item ${name === page ? 'active' : ''}" data-action="nav" data-page="${name}" aria-current="${current(name)}" title="${t(`nav.${name}`)}">
           ${icon(glyph)}<span>${t(`nav.${name}`)}</span>${name === 'tasks' && openCount() ? html`<span class="nav-badge">${openCount()}</span>` : ''}</button>`)}</nav>
