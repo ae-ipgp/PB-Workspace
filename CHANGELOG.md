@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.7.1
+**Changed**
+- The Google Drive panel is on the Tetapan page, no longer on Dokumen and Keputusan.
+
 ## 4.7
 **Added**
 - The result form fills in all six slip totals, and each can still be changed.

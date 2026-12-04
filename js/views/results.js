@@ -13,7 +13,7 @@ import { semesterName, termLabel, shortName } from '../ui/terms.js';
 import { openModal, confirmDialog, closeModal } from '../ui/modal.js';
 import { toast } from '../ui/toast.js';
 import { icon } from '../ui/icons.js';
-import { fileRow, drivePanel } from './documents.js';
+import { fileRow } from './documents.js';
 
 export const two = value => (value === null || value === undefined ? '—' : value.toFixed(2));
 export const resultName = r => semesterName(r.program, r.number);
@@ -139,7 +139,6 @@ export function render() {
   const summary = summarize(results);
   const slot = nextSlot(results);
   const latestFirst = [...summary.programmes].reverse();
-  const attached = store.data.documents.some(d => d.resultId);
   const buttons = html`<button type="button" class="btn" data-action="grade-scale">${icon('award')}${t('result.scale')}</button>
     <button type="button" class="btn" data-action="import-results">${icon('upload')}${t('result.import')}</button>
     <button type="button" class="btn primary" data-action="add-result">${icon('plus')}${t('result.add')}</button>`;
@@ -153,7 +152,6 @@ export function render() {
         ${summary.years.length ? years(summary.years) : ''}
         ${summary.ranking.length ? ranking(summary.ranking) : ''}
       </div>` : ''}
-    ${attached ? drivePanel() : ''}
     ${latestFirst.map(p => html`<h2 class="group-title">${p.program} · ${t('result.bySemester')}</h2>
       <div class="result-list">${[...p.semesters].reverse().map(card)}</div>`)}`;
 }

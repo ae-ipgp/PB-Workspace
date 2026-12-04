@@ -305,7 +305,6 @@ export default {
   "docs.noPreview": "Fail jenis ini tidak boleh dipratonton, jadi ia dimuat turun.",
   "docs.deleteTitle": "Padam dokumen?",
   "docs.deleteMessage": "\"{name}\" akan dipadam daripada semua peranti. Salinan Drive dipindahkan ke tong sampah Drive.",
-  "drive.setup": "Sediakan",
   "drive.setupHelp": "Diperlukan sekali sahaja: Client ID OAuth Web daripada Google Cloud, dengan Drive API dihidupkan.",
   "drive.connect": "Sambung Google",
   "drive.disconnect": "Putuskan",

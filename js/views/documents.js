@@ -41,9 +41,9 @@ export function drivePanel() {
       : connected ? (waiting ? t('drive.waiting', { n: waiting }) : t('drive.synced', { email: accountEmail() }))
         : waiting ? t('drive.connectToUpload', { n: waiting }) : t('drive.notConnected');
   const lasting = connected ? t(staysConnected() ? 'drive.stays' : 'drive.hourly') : '';
-  return html`<section class="card" style="margin-bottom:16px">
+  return html`<section class="card">
     <div class="spread"><div class="row">${icon('cloud')}<div><h3>Google Drive</h3><p class="muted">${status} ${lasting}</p></div></div>
-      <div class="row">${!clientId() ? html`<button type="button" class="btn sm" data-action="nav" data-page="settings">${t('drive.setup')}</button>`
+      <div class="row">${!clientId() ? ''
         : connected ? html`${drive.error ? html`<button type="button" class="btn sm primary" data-action="drive-sync" ${drive.busy ? 'disabled' : ''}>${t('drive.retry')}</button>` : ''}
             ${folderUrl() ? html`<a class="btn sm" href="${folderUrl()}" target="_blank" rel="noopener noreferrer">${t('drive.openFolder')}</a>` : ''}
             <button type="button" class="btn sm ghost" data-action="drive-disconnect">${t('drive.disconnect')}</button>`
@@ -89,7 +89,6 @@ export function render() {
   const documents = currentDocuments(store.data);
   return html`${pageHead(t('nav.documents'), t('docs.summary', { n: documents.length }),
     html`<button type="button" class="btn primary" data-action="add-document">${icon('plus')}${t('docs.upload')}</button>`)}
-    ${drivePanel()}
     <div class="toolbar">
       <label class="search-box">${icon('search')}<input id="doc-search" type="search" data-input="doc-search" value="${filters.search}" placeholder="${t('docs.search')}" aria-label="${t('docs.search')}"></label>
       <select class="input" id="doc-course" data-change="doc-course" aria-label="${t('form.course')}" style="width:auto"><option value="all">${t('common.allCourses')}</option>

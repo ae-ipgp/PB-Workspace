@@ -305,7 +305,6 @@ export default {
   "docs.noPreview": "This file type cannot be previewed, so it was downloaded.",
   "docs.deleteTitle": "Delete document?",
   "docs.deleteMessage": "\"{name}\" will be removed from all devices. The Drive copy goes to the Drive bin.",
-  "drive.setup": "Set up",
   "drive.setupHelp": "Needed once: an OAuth Web Client ID from Google Cloud with the Drive API enabled.",
   "drive.connect": "Connect Google",
   "drive.disconnect": "Disconnect",

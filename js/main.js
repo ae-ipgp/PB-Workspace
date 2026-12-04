@@ -106,7 +106,7 @@ function render() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
   lastPage = page;
-  if (['documents', 'semesters', 'results'].includes(page)) {
+  if (['documents', 'semesters', 'results', 'settings'].includes(page)) {
     documents.refreshLocalFiles().then(changed => { if (changed) render(); });
   }
 }

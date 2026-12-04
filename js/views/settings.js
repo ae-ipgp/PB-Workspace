@@ -3,7 +3,8 @@ import { sampleData, clone } from '../core/model.js';
 import { t, language } from '../i18n/index.js';
 import { store, save, savePrefs } from '../store.js';
 import { sync } from '../services/sync.js';
-import { clientId, builtInClient, isConnected, staysConnected, accountEmail } from '../services/drive.js';
+import { clientId, builtInClient } from '../services/drive.js';
+import { drivePanel } from './documents.js';
 import { exportBackup, readBackup, restoreBackup } from '../services/backup.js';
 import { supported, permission, requestPermission } from '../services/notify.js';
 import { pageHead } from '../ui/components.js';
@@ -15,7 +16,7 @@ import { icon } from '../ui/icons.js';
 
 const semesterNow = () => store.data.profile.semesterName || currentSemesterName();
 
-export const APP_VERSION = '4.7';
+export const APP_VERSION = '4.7.1';
 let installPrompt = null;
 
 export function captureInstall(rerender) {
@@ -52,12 +53,11 @@ export function render() {
       ${reminders()}
       ${group(t('settings.cloud'), html`
         ${setting(t('account.title'), sync.user ? `${sync.user.email} · ${syncLabel().text}` : syncLabel().text, button('account', t(sync.user ? 'common.manage' : 'account.signIn'), 'cloud', sync.user ? '' : 'primary'))}
-        ${setting('Google Drive', isConnected() ? `${accountEmail()} · ${t(staysConnected() ? 'drive.stays' : 'drive.hourly')}` : t('drive.notConnected'),
-          clientId() ? button(isConnected() ? 'drive-disconnect' : 'drive-connect', t(isConnected() ? 'drive.disconnect' : 'drive.connect'), 'folder') : '')}
         ${builtInClient() ? '' : html`<details ${clientId() ? '' : 'open'}><summary>${t('account.advanced')}</summary>
           <div class="setting"><div><strong>Google OAuth Web Client ID</strong><p>${t('drive.setupHelp')}</p></div>
           <input class="input" id="client-id" value="${clientId()}" placeholder="123.apps.googleusercontent.com" aria-label="Google OAuth Web Client ID">
           ${button('save-client-id', t('common.save'), 'check')}</div></details>`}`)}
+      ${drivePanel()}
       ${group(t('settings.data'), html`
         ${setting(t('data.export'), t('data.exportHelp'), button('export-backup', t('data.export'), 'download'))}
         ${setting(t('data.import'), t('data.importHelp'), button('import-backup', t('data.import'), 'upload'))}
