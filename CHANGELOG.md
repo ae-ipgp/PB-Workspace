@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.3.1
+**Changed**
+- The refresh button is in the header on desktop and phones, instead of Tetapan and "Lagi".
+
 ## 4.3
 **Added**
 - Refresh button (Tetapan and "Lagi") that downloads the latest version and icons without touching records or files.

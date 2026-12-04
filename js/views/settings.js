@@ -6,16 +6,14 @@ import { sync } from '../services/sync.js';
 import { clientId, builtInClient, isConnected, staysConnected, accountEmail } from '../services/drive.js';
 import { exportBackup, readBackup, restoreBackup } from '../services/backup.js';
 import { supported, permission, requestPermission } from '../services/notify.js';
-import { forceRefresh } from '../services/refresh.js';
 import { pageHead } from '../ui/components.js';
 import { syncLabel } from '../ui/account.js';
-import { confirmDialog, closeModal } from '../ui/modal.js';
+import { confirmDialog } from '../ui/modal.js';
 import { toast } from '../ui/toast.js';
 import { icon } from '../ui/icons.js';
 
-export const APP_VERSION = '4.3';
+export const APP_VERSION = '4.3.1';
 let installPrompt = null;
-let refreshing = false;
 
 export function captureInstall(rerender) {
   window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; rerender(); });
@@ -66,25 +64,11 @@ export function render() {
         ${setting(t('app.install'), standalone ? t('app.installed') : t('app.installHelp'), installPrompt ? button('install-app', t('app.install'), 'download', 'primary') : '')}
         ${setting(t('app.offline'), navigator.serviceWorker?.controller ? t('app.offlineReady') : t('app.offlinePending'))}
         ${setting(t('app.shortcut'), t('app.shortcutHelp'))}
-        ${setting(t('app.refresh'), t('app.refreshHelp'), button('refresh-app', t('app.refreshNow'), 'refresh'))}
         ${setting('PB Workspace', `${t('app.version')} ${APP_VERSION} · IPG Kampus Kota Bharu`)}`)}
     </div>`;
 }
 
 export const actions = {
-  'refresh-app': async () => {
-    if (refreshing) return;
-    refreshing = true;
-    closeModal();
-    toast(t('app.refreshing'));
-    try {
-      await forceRefresh();
-    } catch (error) {
-      console.warn('Refresh failed:', error);
-      toast(t('app.refreshFailed'));
-      refreshing = false;
-    }
-  },
   'toggle-reminders': async (_, rerender) => {
     if (store.prefs.reminders && permission() === 'granted') savePrefs({ reminders: false });
     else {

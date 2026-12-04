@@ -1,6 +1,6 @@
 // Offline mode. Online visits always get the newest files; the cache is only the fallback.
 // Bump CACHE whenever the list of files changes (tests check that every module is listed).
-const CACHE = 'pb-workspace-shell-v4.3.0';
+const CACHE = 'pb-workspace-shell-v4.3.1';
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js';
 const SHELL = [
   './', './index.html', './manifest.webmanifest',

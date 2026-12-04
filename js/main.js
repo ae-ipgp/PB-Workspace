@@ -28,6 +28,7 @@ import * as results from './views/results.js';
 import * as documents from './views/documents.js';
 import * as semesters from './views/semesters.js';
 import * as settings from './views/settings.js';
+import { forceRefresh } from './services/refresh.js';
 
 const VIEWS = { dashboard, tasks, calendar, exams, courses, results, documents, semesters, settings };
 const MIGRATED = 'pb-ws-docs-migrated';
@@ -63,6 +64,7 @@ function frame(page, view) {
         <img class="brand-mark top-brand" src="./icons/icon.svg" alt="">
         <button type="button" class="search-trigger" data-action="search" aria-label="${t('search.title')}">${icon('search')}<span>${t('search.placeholder')}</span><kbd>Ctrl K</kbd></button>
         <div class="top-actions">
+          <button type="button" class="icon-btn" data-action="refresh-app" aria-label="${t('app.refresh')}" title="${t('app.refresh')}">${icon('refresh')}</button>
           <button type="button" id="sync-chip" class="sync-chip ${status.tone}" data-action="account" aria-label="${t('account.title')}: ${status.text}" title="${status.text}"><span class="sync-icon">${icon(status.icon)}<i></i></span><span class="sync-text">${status.text}</span></button>
           <button type="button" class="icon-btn" data-action="alerts" aria-label="${t('alerts.title')} (${count})" title="${t('alerts.title')}">${icon('bell')}${count ? html`<span class="dot">${count}</span>` : ''}</button>
           <button type="button" class="icon-btn" data-action="toggle-language" aria-label="Bahasa / Language" title="Bahasa / Language">${language() === 'ms' ? 'EN' : 'BM'}</button>
@@ -167,8 +169,7 @@ function openMore() {
     title: t('nav.more'),
     body: html`<div class="more-grid">${PAGES.filter(([name]) => !TAB_PAGES.includes(name)).map(([name, glyph]) => html`
       <button type="button" class="btn" data-action="nav" data-page="${name}">${icon(glyph)}${t(`nav.${name}`)}</button>`)}
-      <button type="button" class="btn" data-action="focus-open">${icon('timer')}${t('focus.title')}</button>
-      <button type="button" class="btn" data-action="refresh-app">${icon('refresh')}${t('app.refreshNow')}</button></div>`
+      <button type="button" class="btn" data-action="focus-open">${icon('timer')}${t('focus.title')}</button></div>`
   });
 }
 
@@ -197,6 +198,20 @@ function search() {
 }
 
 /* ---------- Events ---------- */
+let refreshing = false;
+async function refreshApp() {
+  if (refreshing) return;
+  refreshing = true;
+  toast(t('app.refreshing'));
+  try {
+    await forceRefresh();
+  } catch (error) {
+    console.warn('Refresh failed:', error);
+    toast(t('app.refreshFailed'));
+    refreshing = false;
+  }
+}
+
 function setPreference(patch) {
   savePrefs(patch);
   applyPreferences();
@@ -213,6 +228,7 @@ const actions = {
   search,
   alerts: openAlerts,
   more: openMore,
+  'refresh-app': refreshApp,
   'toggle-language': () => { closeModal(); setPreference({ language: language() === 'ms' ? 'en' : 'ms' }); },
   'toggle-theme': () => setPreference({ theme: darkTheme() ? 'light' : 'dark' }),
   'set-language': button => setPreference({ language: button.dataset.value }),

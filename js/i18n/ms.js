@@ -443,8 +443,6 @@ export default {
   "app.offlineReady": "Sedia. Aplikasi boleh dibuka tanpa internet.",
   "app.offlinePending": "Aktif selepas halaman dimuatkan semula sekali.",
   "app.refresh": "Muat semula aplikasi",
-  "app.refreshNow": "Muat semula",
-  "app.refreshHelp": "Muat turun versi dan ikon terkini. Rekod dan fail anda kekal. Ikon di skrin utama dikemas kini oleh peranti sendiri; jika masih lama, buang aplikasi dan pasang semula (log masuk atau eksport sandaran dahulu).",
   "app.refreshing": "Memuat turun versi terkini…",
   "app.refreshFailed": "Tidak dapat memuat semula. Semak sambungan internet; tiada apa-apa diubah.",
   "app.shortcut": "Pintasan papan kekunci",

@@ -161,6 +161,11 @@ body.modal-open { overflow: hidden; }
   .page-head { margin-bottom: 18px; }
   .page-head .head-actions .primary { display: none; }
 }
+@media (max-width: 380px) {
+  .top { padding: 12px 10px; gap: 6px; }
+  .top-actions { gap: 5px; }
+  .top .top-brand, .top .search-trigger, .top .sync-chip, .top .icon-btn { width: 36px; height: 36px; min-height: 36px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
