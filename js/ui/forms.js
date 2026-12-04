@@ -3,7 +3,7 @@ import { html } from '../core/html.js';
 import { today } from '../core/dates.js';
 import {
   newId, safeUrl, numberOrNull, normalizeTask, normalizeExam, normalizeCourse, normalizeDocument,
-  setTaskFlags, renameCourse, deleteCourse, currentDocuments, archiveSemester, normalizeResult,
+  setTaskFlags, MAX_TOPIC, renameCourse, deleteCourse, currentDocuments, archiveSemester, normalizeResult,
   TASK_TYPES, DOC_CATEGORIES, COURSE_COLORS, RESULT_CATEGORY
 } from '../core/model.js';
 import { GRADES, PROGRAMME_NAMES, nextSlot, calculatedGpa } from '../core/results.js';
@@ -139,6 +139,11 @@ export function openTaskForm(id, preset = {}) {
 }
 
 /* ---------- Exam ---------- */
+const topicPicker = chosen => html`<fieldset><legend>${t('exam.topics')}</legend>
+  <p class="help">${t('exam.topicsHelp')}</p>
+  <div class="topic-grid">${Array.from({ length: MAX_TOPIC }, (_, i) => i + 1).map(n => html`<label class="topic">
+    <input type="checkbox" name="topic" value="${n}" aria-label="${t('exam.topicList', { list: n })}" ${chosen.includes(n) ? 'checked' : ''}><span aria-hidden="true">${n}</span></label>`)}</div></fieldset>`;
+
 export function openExamForm(id, preset = {}) {
   if (needCourse()) return;
   const existing = store.data.exams.find(x => x.id === id);
@@ -151,6 +156,7 @@ export function openExamForm(id, preset = {}) {
         ${input('time', t('exam.start'), d.time, { type: 'time' })}${input('endTime', t('exam.end'), d.endTime, { type: 'time' })}</div></div>
       ${input('venue', t('exam.venue'), d.venue, { max: 160, placeholder: t('exam.venueHint') })}
       ${select('status', t('exam.status'), [['pending', t('exam.upcoming')], ['completed', t('exam.done')]], d.status)}
+      ${topicPicker(d.topics || [])}
       <fieldset><legend>${t('exam.prep')}</legend>
         ${linksField(t('exam.noteLinks'), d.links)}
         <p class="help">${t('exam.noteLinksHelp')}</p>
@@ -163,7 +169,8 @@ export function openExamForm(id, preset = {}) {
       if (error) return error;
       const fields = {
         course: value('course'), date: value('date'), time: value('time'), endTime: value('endTime'),
-        venue: value('venue'), status: value('status'), notes: value('notes'), links
+        venue: value('venue'), status: value('status'), notes: value('notes'), links,
+        topics: [...form.querySelectorAll('[name="topic"]:checked')].map(box => Number(box.value))
       };
       let target = store.data.exams.find(x => x.id === id);
       if (!target) store.data.exams.push(target = normalizeExam({ id: newId('e'), ...fields }));

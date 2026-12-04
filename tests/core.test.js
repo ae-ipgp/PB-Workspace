@@ -4,8 +4,7 @@ import { html } from '../js/core/html.js';
 import { daysBetween, weekStart, addDays } from '../js/core/dates.js';
 import {
   sampleData, normalizeData, normalizeTask, normalizeExam, safeUrl, validateImported, counts,
-  renameCourse, deleteCourse, archiveSemester, restoreSemester
-} from '../js/core/model.js';
+  renameCourse, deleteCourse, archiveSemester, restoreSemester, normalizeTopics, formatTopics } from '../js/core/model.js';
 import { summarize, calculatedGpa, standing, nextSlot, termOf, ratio, planImport } from '../js/core/results.js';
 import { agenda, unsentAlerts, workload } from '../js/core/reminders.js';
 import { buildCalendar, calendarEvents, fold } from '../js/core/ics.js';
@@ -200,4 +199,12 @@ test('only public Supabase keys are accepted', () => {
   assert.ok(isPublicSupabaseKey(jwt('anon')));
   assert.ok(!isPublicSupabaseKey(jwt('service_role')));
   assert.ok(!isPublicSupabaseKey('sb_secret_abc'));
+});
+
+test('exam topics keep numbers 1-20 and read as ranges or a list', () => {
+  assert.deepEqual(normalizeTopics(['3', 1, 3, 0, 21, 2.5, 'x']), [1, 3]);
+  assert.equal(formatTopics([3, 1, 2]), '1–3');
+  assert.equal(formatTopics([1, 3, 4]), '1, 3, 4');
+  assert.equal(formatTopics([1, 2, 5, 18, 19, 20]), '1, 2, 5, 18–20');
+  assert.equal(formatTopics(undefined), '');
 });

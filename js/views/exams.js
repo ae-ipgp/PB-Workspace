@@ -2,6 +2,7 @@ import { html } from '../core/html.js';
 import { daysUntil, formatTimeRange } from '../core/dates.js';
 import { t, locale } from '../i18n/index.js';
 import { store, save } from '../store.js';
+import { formatTopics } from '../core/model.js';
 import { pageHead, empty, courseOf, courseTag, date, linkChips, relativeDay } from '../ui/components.js';
 import { icon } from '../ui/icons.js';
 
@@ -17,6 +18,7 @@ function statusChip(exam) {
 function card(exam) {
   const course = courseOf(exam.course);
   const range = formatTimeRange(exam.time, exam.endTime, locale());
+  const topics = formatTopics(exam.topics);
   const hasNotes = exam.links.length || exam.notes;
   return html`<article class="card exam-card" style="--c:${course.color}">
     <div class="exam-date">${exam.date
@@ -28,6 +30,7 @@ function card(exam) {
         <span>${icon('calendar')}${exam.date ? date(exam.date, { day: 'numeric', month: 'long', year: 'numeric' }) : t('exam.noDate')}</span>
         <span>${icon('clock')}${range || t('exam.noTime')}</span>
         ${exam.venue ? html`<span>${icon('pin')}${exam.venue}</span>` : ''}
+        ${topics ? html`<span>${icon('book')}${t('exam.topicList', { list: topics })}</span>` : ''}
       </div>
       ${hasNotes ? html`<div class="exam-notes"><h4>${t('exam.prep')}</h4>
         ${exam.links.length ? html`<div class="row">${linkChips(exam.links)}</div>` : ''}

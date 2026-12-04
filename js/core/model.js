@@ -123,6 +123,25 @@ export function normalizeTask(t) {
   };
 }
 
+export const MAX_TOPIC = 20;
+
+/** Topic numbers 1-20, in order and without repeats. */
+export function normalizeTopics(topics) {
+  if (!Array.isArray(topics)) return [];
+  return [...new Set(topics.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= MAX_TOPIC))].sort((a, b) => a - b);
+}
+
+/** [1,2,3] reads "1–3"; [1,3,4] reads "1, 3, 4". Runs of three or more become a range. */
+export function formatTopics(topics) {
+  const runs = [];
+  for (const n of normalizeTopics(topics)) {
+    const run = runs.at(-1);
+    if (run && n === run.at(-1) + 1) run.push(n);
+    else runs.push([n]);
+  }
+  return runs.map(run => (run.length > 2 ? `${run[0]}–${run.at(-1)}` : run.join(', '))).join(', ');
+}
+
 export function normalizeExam(x) {
   return {
     ...x,
@@ -131,7 +150,8 @@ export function normalizeExam(x) {
     endTime: isTime(x.endTime) ? x.endTime : '',
     venue: text(x.venue, 160), notes: text(x.notes, 2000),
     status: x.status === 'completed' ? 'completed' : 'pending',
-    links: normalizeLinks(x.links)
+    links: normalizeLinks(x.links),
+    topics: normalizeTopics(x.topics)
   };
 }
 

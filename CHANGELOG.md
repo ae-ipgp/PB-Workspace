@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.4
+**Added**
+- Exam topics (1–20) in the exam form, shown on the exam card as ranges or a list.
+
+**Changed**
+- The installed app and browser tab are named "PB Workspace".
+
 ## 4.3.1
 **Changed**
 - The refresh button is in the header on desktop and phones, instead of Tetapan and "Lagi".
