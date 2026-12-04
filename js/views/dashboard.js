@@ -5,7 +5,7 @@ import { agenda, workload } from '../core/reminders.js';
 import { t } from '../i18n/index.js';
 import { store } from '../store.js';
 import { sync, project } from '../services/sync.js';
-import { pageHead, empty, courseOf, courseTag, dateBlock, relativeDay, date, time } from '../ui/components.js';
+import { pageHead, empty, courseOf, courseTag, dateBlock, relativeDay, date, time, courseName } from '../ui/components.js';
 import { currentSemesterName } from '../ui/terms.js';
 import { icon } from '../ui/icons.js';
 
@@ -14,7 +14,7 @@ const greeting = () => {
   return t(hour < 12 ? 'greet.morning' : hour < 18 ? 'greet.afternoon' : 'greet.evening');
 };
 
-export const agendaTitle = row => (row.kind === 'exam' ? `${t('exam.final')} · ${courseOf(row.course).name}` : row.title);
+export const agendaTitle = row => (row.kind === 'exam' ? `${t('exam.final')} · ${courseName(courseOf(row.course))}` : row.title);
 
 export const agendaRow = row => html`<button type="button" class="agenda-row" data-action="${row.kind === 'exam' ? 'edit-exam' : 'edit-task'}" data-id="${row.id}">
   ${dateBlock(row.date, row.kind === 'exam')}
@@ -30,7 +30,7 @@ function countdown(items) {
   }
   return html`<div class="countdown"><span>${t(next.kind === 'exam' ? 'dash.nextExam' : 'dash.nextDue')}</span>
     <b>${next.days === 0 ? t('day.today') : t('dash.days', { n: next.days })}</b>
-    <span><strong>${next.kind === 'exam' ? courseOf(next.course).name : next.title}</strong></span>
+    <span><strong>${next.kind === 'exam' ? courseName(courseOf(next.course)) : next.title}</strong></span>
     <span>${date(next.date, { weekday: 'long', day: 'numeric', month: 'long' })}${next.time ? ` · ${time(next.time)}` : ''}</span></div>`;
 }
 
@@ -108,7 +108,7 @@ export function render() {
             const tasks = data.tasks.filter(x => x.course === course.id);
             const done = tasks.filter(x => x.completed).length;
             return html`<button type="button" class="course-line" data-action="open-course-tasks" data-id="${course.id}" style="--c:${course.color}">
-              <span class="spread"><b>${course.name}</b><small>${done}/${tasks.length}</small></span>
+              <span class="spread"><b>${courseName(course)}</b><small>${done}/${tasks.length}</small></span>
               <span class="bar"><span style="width:${tasks.length ? (done / tasks.length) * 100 : 0}%"></span></span></button>`;
           }) : empty(t('course.none'), t('course.noneHelp'), html`<button type="button" class="btn sm" data-action="add-course">${t('course.add')}</button>`, 'book')}</div></section>
       </div>

@@ -8,7 +8,7 @@ import {
   drive, clientId, isConnected, staysConnected, accountEmail, folderUrl, connect, disconnect, syncDocuments,
   fetchBlob, queueTrash, setClientId, builtInClient
 } from '../services/drive.js';
-import { pageHead, empty, courseTag } from '../ui/components.js';
+import { pageHead, empty, courseTag, courseName } from '../ui/components.js';
 import { openUploadForm } from '../ui/forms.js';
 import { confirmDialog } from '../ui/modal.js';
 import { navigate } from '../ui/router.js';
@@ -75,7 +75,7 @@ function list() {
   return html`<div class="doc-grid">${courses.map(course => {
     const mine = documents.filter(d => d.course === course.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     return html`<section class="card"><div class="spread">${courseTag(course.id)}<span class="muted">${t('docs.count', { n: mine.length })}</span></div>
-      <h3 style="margin-top:8px">${course.name}</h3>
+      <h3 style="margin-top:8px">${courseName(course)}</h3>
       ${DOC_CATEGORIES.map(category => {
         const files = mine.filter(d => d.category === category);
         return html`<div class="doc-section"><div class="spread"><strong>${t(`docs.${category}`)} · ${files.length}</strong>

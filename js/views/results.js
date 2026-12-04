@@ -7,7 +7,7 @@ import { store, save } from '../store.js';
 import { deleteBlob } from '../services/files.js';
 import { queueTrash, clientId } from '../services/drive.js';
 import { importResults } from '../services/backup.js';
-import { pageHead, empty, date } from '../ui/components.js';
+import { pageHead, empty, date, courseName } from '../ui/components.js';
 import { openResultForm } from '../ui/forms.js';
 import { semesterName, termLabel, shortName } from '../ui/terms.js';
 import { openModal, confirmDialog, closeModal } from '../ui/modal.js';
@@ -106,6 +106,12 @@ function scale() {
     </div>`;
 }
 
+/** A subject whose course is marked elective says so too. */
+function subjectName(subject) {
+  const course = store.data.courses.find(c => c.id.toUpperCase() === subject.code.toUpperCase());
+  return courseName({ name: subject.name, elective: course?.elective });
+}
+
 function card(s) {
   const r = s.result;
   const files = filesOf(r.id);
@@ -125,7 +131,7 @@ function card(s) {
     ${r.outcome || failed ? html`<div class="row">${r.outcome ? html`<span class="chip">${r.outcome}</span>` : ''}
       ${failed ? html`<span class="chip bad">${icon('alert')}${t('result.failed', { n: failed })}</span>` : ''}</div>` : ''}
     ${r.subjects.length ? html`<div class="table-wrap"><table><thead><tr><th>${t('result.subject')}</th><th class="mid">${t('result.credit')}</th><th class="mid">${t('result.grade')}</th><th class="mid">${t('result.points')}</th></tr></thead>
-      <tbody>${r.subjects.map(x => html`<tr><td>${x.code ? html`<b>${x.code}</b> ` : ''}${x.name}</td><td class="mid">${x.credit ?? '—'}</td>
+      <tbody>${r.subjects.map(x => html`<tr><td>${x.code ? html`<b>${x.code}</b> ` : ''}${subjectName(x)}</td><td class="mid">${x.credit ?? '—'}</td>
         <td class="mid"><b class="${isFail(x.grade) ? 'grade-fail' : ''}">${x.grade || '—'}</b></td><td class="mid">${pointsFor(x.grade) === null ? '—' : pointsFor(x.grade).toFixed(2)}</td></tr>`)}</tbody></table></div>` : ''}
     ${r.notes ? html`<p class="result-notes">${r.notes}</p>` : ''}
     ${files.length ? html`<div class="rows">${files.map(fileRow)}</div>` : html`<p class="muted">${t('result.noSlip')}</p>`}

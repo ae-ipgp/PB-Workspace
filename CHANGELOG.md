@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.7.2
+**Changed**
+- Elective courses show "(Elektif)" after their name on every page.
+
 ## 4.7.1
 **Changed**
 - The Google Drive panel is on the Tetapan page, no longer on Dokumen and Keputusan.

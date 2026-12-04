@@ -1,3 +1,4 @@
+import { courseTitle } from '../core/model.js';
 import { html } from '../core/html.js';
 import { formatDate, formatTime, daysUntil } from '../core/dates.js';
 import { actionable, needsSubmission, linkLabel } from '../core/model.js';
@@ -7,6 +8,7 @@ import { icon } from './icons.js';
 
 export const courseOf = id => store.data.courses.find(c => c.id === id)
   || { id: id || '?', name: t('course.unknown'), color: '#657c9c', lecturer: '' };
+export const courseName = course => courseTitle(course, t('course.electiveShort'));
 export const courseTag = id => html`<span class="code-tag" style="--c:${courseOf(id).color}">${id}</span>`;
 export const date = (key, options) => formatDate(key, locale(), options);
 export const time = value => formatTime(value, locale());

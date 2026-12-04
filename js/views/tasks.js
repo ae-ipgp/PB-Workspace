@@ -3,7 +3,7 @@ import { daysUntil } from '../core/dates.js';
 import { counts, actionable, needsSubmission, sortDue, setTaskFlags } from '../core/model.js';
 import { t } from '../i18n/index.js';
 import { store, save, savePrefs } from '../store.js';
-import { pageHead, empty, taskCard, courseOf } from '../ui/components.js';
+import { pageHead, empty, taskCard, courseOf, courseName } from '../ui/components.js';
 import { navigate } from '../ui/router.js';
 import { toast } from '../ui/toast.js';
 import { icon } from '../ui/icons.js';
@@ -24,7 +24,7 @@ function visible() {
   return store.data.tasks
     .filter(STATUS[filters.status])
     .filter(x => filters.course === 'all' || x.course === filters.course)
-    .filter(x => !query || [x.title, x.course, x.number, x.type, x.notes, x.group, courseOf(x.course).name, courseOf(x.course).lecturer,
+    .filter(x => !query || [x.title, x.course, x.number, x.type, x.notes, x.group, courseName(courseOf(x.course)), courseOf(x.course).lecturer,
       ...x.checklist.map(s => s.text)].join(' ').toLowerCase().includes(query))
     .sort(sortDue);
 }

@@ -1,3 +1,4 @@
+import { courseTitle } from '../js/core/model.js';
 import { creditFromCode, cumulativeTotals, currentSlot } from '../js/core/results.js';
 import { deletedInDrive } from '../js/core/sync-core.js';
 import { normalizeCourse } from '../js/core/model.js';
@@ -259,4 +260,10 @@ test('only a real deletion in Drive removes a file', () => {
   assert.equal(deletedInDrive({ missing: true }, true), true);
   assert.equal(deletedInDrive({ missing: true }, false), false);
   assert.equal(deletedInDrive({ trashed: false }, true), false);
+});
+
+test('elective courses end in (Elektif), once', () => {
+  assert.equal(courseTitle({ name: 'Asas Pendidikan Khas', elective: true }, 'Elektif'), 'Asas Pendidikan Khas (Elektif)');
+  assert.equal(courseTitle({ name: 'Asas (Elektif)', elective: true }, 'Elektif'), 'Asas (Elektif)');
+  assert.equal(courseTitle({ name: 'Asas', elective: false }, 'Elektif'), 'Asas');
 });

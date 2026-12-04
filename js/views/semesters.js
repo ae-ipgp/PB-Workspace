@@ -6,7 +6,7 @@ import { store, save } from '../store.js';
 import { deleteBlob } from '../services/files.js';
 import { queueTrash, clientId } from '../services/drive.js';
 import { exportBackup } from '../services/backup.js';
-import { pageHead, empty, date } from '../ui/components.js';
+import { pageHead, empty, date, courseName } from '../ui/components.js';
 import { openModal, closeModal, confirmDialog } from '../ui/modal.js';
 import { openArchiveForm, openProfileForm } from '../ui/forms.js';
 import { toast } from '../ui/toast.js';
@@ -56,7 +56,7 @@ function view(id) {
     wide: true,
     body: html`${s.courses.map(course => {
       const items = [...s.tasks.filter(x => x.course === course.id), ...s.exams.filter(x => x.course === course.id).map(x => ({ ...x, isExam: true }))];
-      return html`<section><h3>${course.id} · ${course.name}</h3>
+      return html`<section><h3>${course.id} · ${courseName(course)}</h3>
         <div class="table-wrap"><table><tbody>${items.map(item => html`<tr>
           <td>${item.isExam ? t('exam.final') : item.title}</td>
           <td>${item.isExam ? (item.date ? date(item.date, { day: 'numeric', month: 'short', year: 'numeric' }) : '—') : (item.due ? date(item.due, { day: 'numeric', month: 'short', year: 'numeric' }) : '—')}</td></tr>`)}</tbody></table></div></section>`;

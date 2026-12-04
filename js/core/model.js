@@ -110,6 +110,13 @@ export function normalizeCourse(c, index = 0) {
   };
 }
 
+/** A course name as shown on screen: electives end in "(Elektif)", never twice. The stored name is unchanged. */
+export function courseTitle(course, label) {
+  const name = String(course?.name ?? '');
+  if (!course?.elective || /\(\s*(elektif|elective)\s*\)\s*$/i.test(name)) return name;
+  return `${name} (${label})`;
+}
+
 export function normalizeTask(t) {
   // An old "submitted" record meant completed AND handed in.
   const completed = typeof t.completed === 'boolean' ? t.completed : t.status === 'completed' || t.status === 'submitted';

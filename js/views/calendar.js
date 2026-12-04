@@ -3,7 +3,7 @@ import { today, dateKey, addDays, weekStart, formatTimeRange } from '../core/dat
 import { sortDue, needsSubmission } from '../core/model.js';
 import { t, locale } from '../i18n/index.js';
 import { store } from '../store.js';
-import { pageHead, empty, courseTag, courseOf, date } from '../ui/components.js';
+import { pageHead, empty, courseTag, courseOf, date, courseName } from '../ui/components.js';
 import { icon } from '../ui/icons.js';
 
 const state = { month: today().slice(0, 7), selected: today() };
@@ -43,7 +43,7 @@ function dayPanel() {
     <div class="card-head"><div><h2>${date(key, { weekday: 'long', day: 'numeric', month: 'long' })}</h2><p>${t('calendar.activities', { n: tasks.length + exams.length })}</p></div></div>
     <div class="agenda">
       ${exams.map(x => html`<button type="button" class="agenda-row" data-action="edit-exam" data-id="${x.id}"><span class="agenda-copy">
-        <strong>${t('exam.final')} · ${courseOf(x.course).name}</strong><small>${courseTag(x.course)} ${formatTimeRange(x.time, x.endTime, locale())}${x.venue ? ` · ${x.venue}` : ''}</small><br>
+        <strong>${t('exam.final')} · ${courseName(courseOf(x.course))}</strong><small>${courseTag(x.course)} ${formatTimeRange(x.time, x.endTime, locale())}${x.venue ? ` · ${x.venue}` : ''}</small><br>
         <span class="chip warn"><i class="mark exam"></i>${t(x.status === 'completed' ? 'exam.done' : 'exam.upcoming')}</span></span></button>`)}
       ${tasks.map(x => html`<button type="button" class="agenda-row" data-action="edit-task" data-id="${x.id}"><span class="agenda-copy">
         <strong>${x.title}</strong><small>${courseTag(x.course)} ${x.number}</small><br><span class="row">${taskChips(x)}</span></span></button>`)}

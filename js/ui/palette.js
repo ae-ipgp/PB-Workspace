@@ -6,15 +6,15 @@ import { store } from '../store.js';
 import { openModal, closeModal } from './modal.js';
 import { PAGES, navigate } from './router.js';
 import { icon } from './icons.js';
-import { courseOf, date } from './components.js';
+import { courseOf, date, courseName } from './components.js';
 
 export function openPalette({ commands, openTask, openExam, openCourseTasks, openDocument }) {
   const data = store.data;
   const items = [
     ...commands,
     ...PAGES.map(([page, name]) => ({ icon: name, label: t(`nav.${page}`), hint: t('search.page'), run: () => navigate(page) })),
-    ...data.tasks.map(x => ({ icon: 'tasks', label: x.title, hint: `${x.course}${x.due ? ` · ${date(x.due)}` : ''}`, extra: `${x.notes} ${courseOf(x.course).name}`, run: () => openTask(x.id) })),
-    ...data.exams.map(x => ({ icon: 'cap', label: `${t('exam.final')} · ${courseOf(x.course).name}`, hint: `${x.course}${x.date ? ` · ${date(x.date)}` : ''}`, extra: x.notes, run: () => openExam(x.id) })),
+    ...data.tasks.map(x => ({ icon: 'tasks', label: x.title, hint: `${x.course}${x.due ? ` · ${date(x.due)}` : ''}`, extra: `${x.notes} ${courseName(courseOf(x.course))}`, run: () => openTask(x.id) })),
+    ...data.exams.map(x => ({ icon: 'cap', label: `${t('exam.final')} · ${courseName(courseOf(x.course))}`, hint: `${x.course}${x.date ? ` · ${date(x.date)}` : ''}`, extra: x.notes, run: () => openExam(x.id) })),
     ...data.courses.map(x => ({ icon: 'book', label: x.name, hint: x.id, extra: x.lecturer, run: () => openCourseTasks(x.id) })),
     ...currentDocuments(data).map(x => ({ icon: 'folder', label: x.name, hint: x.course, extra: x.notes, run: () => openDocument(x.id) }))
   ];

@@ -1,4 +1,5 @@
 // Add / edit dialogs. Saving calls `save()`, which redraws the page and queues cloud sync.
+import { courseName } from './components.js';
 import { html } from '../core/html.js';
 import { today } from '../core/dates.js';
 import {
@@ -25,7 +26,7 @@ const select = (name, label, options, selected) => html`<div class="field"><labe
   <select id="f-${name}" name="${name}">${options.map(([value, text]) => html`<option value="${value}" ${value === selected ? 'selected' : ''}>${text}</option>`)}</select></div>`;
 const area = (name, label, value, max, placeholder) => html`<div class="field"><label for="f-${name}">${label}</label>
   <textarea id="f-${name}" name="${name}" maxlength="${max}" placeholder="${placeholder}">${value}</textarea></div>`;
-const courseOptions = () => store.data.courses.map(c => [c.id, `${c.id} — ${c.name}`]);
+const courseOptions = () => store.data.courses.map(c => [c.id, `${c.id} — ${courseName(c)}`]);
 const removeButton = () => html`<button type="button" class="mini-btn danger" data-action="remove-row" aria-label="${t('common.remove')}">${icon('x')}</button>`;
 
 const linkRow = (link = {}) => html`<div class="edit-row link-row" data-row>

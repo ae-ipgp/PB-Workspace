@@ -18,7 +18,7 @@ import { openTaskForm, openExamForm, openCourseForm, openProfileForm, openResult
 import { accountActions, syncLabel } from './ui/account.js';
 import { openPalette } from './ui/palette.js';
 import { renderFocus, focusActions } from './ui/focus.js';
-import { courseOf, empty, date } from './ui/components.js';
+import { courseOf, empty, date, courseName } from './ui/components.js';
 import * as dashboard from './views/dashboard.js';
 import * as tasks from './views/tasks.js';
 import * as calendar from './views/calendar.js';
@@ -260,7 +260,7 @@ const actions = {
   'export-exam': button => {
     const exam = store.data.exams.find(x => x.id === button.dataset.id);
     if (!exam) return;
-    const title = `${t('exam.final')} · ${courseOf(exam.course).name}`;
+    const title = `${t('exam.final')} · ${courseName(courseOf(exam.course))}`;
     const events = calendarEvents({ tasks: [], exams: [exam] }, t('exam.final')).map(e => ({ ...e, title }));
     exportCalendar(events, `exam-${exam.course.replace(/[^\w-]/g, '')}.ics`);
   },
@@ -308,7 +308,7 @@ function wireEvents() {
 
 /* ---------- Start ---------- */
 const describeAlert = row => ({
-  title: row.kind === 'exam' ? `${t('exam.final')} · ${courseOf(row.course).name}` : row.title,
+  title: row.kind === 'exam' ? `${t('exam.final')} · ${courseName(courseOf(row.course))}` : row.title,
   body: `${row.course} · ${date(row.date, { weekday: 'long', day: 'numeric', month: 'short' })}`
 });
 

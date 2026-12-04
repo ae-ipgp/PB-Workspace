@@ -3,7 +3,7 @@ import { daysUntil, formatTimeRange, duration } from '../core/dates.js';
 import { t, locale } from '../i18n/index.js';
 import { store, save } from '../store.js';
 import { formatTopics } from '../core/model.js';
-import { pageHead, empty, courseOf, courseTag, date, linkChips, relativeDay } from '../ui/components.js';
+import { pageHead, empty, courseOf, courseTag, date, linkChips, relativeDay, courseName } from '../ui/components.js';
 import { icon } from '../ui/icons.js';
 
 const order = (a, b) => (a.date || '9999').localeCompare(b.date || '9999') || (a.time || '24').localeCompare(b.time || '24');
@@ -35,7 +35,7 @@ function card(exam) {
       ? html`<span>${date(exam.date, { weekday: 'short' })}</span><b>${date(exam.date, { day: 'numeric' })}</b><span>${date(exam.date, { month: 'short' })}</span>`
       : html`<b>–</b><span>TBA</span>`}</div>
     <div class="exam-body">
-      <div><h3>${course.name}</h3>${courseTag(exam.course)}</div>
+      <div><h3>${courseName(course)}</h3>${courseTag(exam.course)}</div>
       <div class="exam-facts">
         <span>${icon('calendar')}${exam.date ? date(exam.date, { day: 'numeric', month: 'long', year: 'numeric' }) : t('exam.noDate')}</span>
         <span>${icon('clock')}${range || t('exam.noTime')}${length ? ` (${length})` : ''}</span>
