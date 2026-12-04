@@ -6,14 +6,14 @@ import {
   setTaskFlags, MAX_TOPIC, renameCourse, deleteCourse, currentDocuments, archiveSemester, normalizeResult,
   TASK_TYPES, DOC_CATEGORIES, COURSE_COLORS, RESULT_CATEGORY
 } from '../core/model.js';
-import { GRADES, PROGRAMME_NAMES, nextSlot, calculatedGpa, subjectTotals } from '../core/results.js';
+import { GRADES, PROGRAMME_NAMES, nextSlot, calculatedGpa, subjectTotals, cumulativeTotals, creditFromCode, ratio } from '../core/results.js';
 import { PROGRAMMES } from '../config.js';
 import { t } from '../i18n/index.js';
 import { store, save } from '../store.js';
 import { putBlob, deleteBlob, MAX_FILE_BYTES, readableSize } from '../services/files.js';
 import { clientId, queueTrash, queueUpdate } from '../services/drive.js';
 import { openModal, closeModal, confirmDialog } from './modal.js';
-import { semesterName, termLabel } from './terms.js';
+import { semesterName, termLabel, currentSemesterName } from './terms.js';
 import { toast } from './toast.js';
 import { icon } from './icons.js';
 
@@ -50,7 +50,7 @@ export const rowActions = {
   'remove-row': button => {
     const form = button.closest('form');
     button.closest('[data-row]').remove();
-    showGpa(form);
+    fillTotals(form);
   },
   'add-subject-row': button => addRow(button, 'subject', subjectRow()),
   'use-courses': button => {
@@ -58,7 +58,11 @@ export const rowActions = {
     const have = new Set([...rows.querySelectorAll('[name="subjectCode"]')].map(input => input.value.trim().toUpperCase()));
     rows.querySelectorAll('[data-row]').forEach(row => { if (![...row.querySelectorAll('input, select')].some(i => i.value)) row.remove(); });
     store.data.courses.filter(c => !have.has(c.id.toUpperCase()))
-      .forEach(c => rows.insertAdjacentHTML('beforeend', subjectRow({ code: c.id, name: c.name, credit: 3 }).toString()));
+      .forEach(c => {
+        rows.insertAdjacentHTML('beforeend', subjectRow({ code: c.id, name: c.name }).toString());
+        creditForRow(rows.lastElementChild);
+      });
+    fillTotals(button.closest('form'));
   }
 };
 function addRow(button, kind, markup) {
@@ -208,6 +212,7 @@ export function openCourseForm(id) {
       ${input('name', t('form.courseName'), d.name, { max: 200 })}
       ${input('lecturer', t('form.lecturer'), d.lecturer, { max: 160, placeholder: 'Dr. / Puan / Encik …' })}
       ${input('classroom', t('course.classroomLink'), d.classroom, { max: 500, placeholder: 'https://classroom.google.com/…' })}
+      <label class="check-line"><input type="checkbox" name="elective" ${d.elective ? 'checked' : ''}>${t('course.elective')}</label>
       ${select('color', t('form.color'), COURSE_COLORS.map(([c], i) => [c, t(`color.${i}`)]), d.color)}
       ${existing ? html`<p class="help">${t('course.renameHelp')}</p>` : ''}`,
     actions: footer(Boolean(existing), 'delete-course', d.id, t(existing ? 'common.save' : 'course.add')),
@@ -219,7 +224,7 @@ export function openCourseForm(id) {
       const classroom = safeUrl(value('classroom'));
       if (value('classroom') && !classroom) return t('error.classroom');
       const soft = COURSE_COLORS.find(([c]) => c === value('color'))?.[1] || d.soft;
-      const fields = { name: value('name'), lecturer: value('lecturer'), color: value('color'), soft, classroom };
+      const fields = { name: value('name'), lecturer: value('lecturer'), color: value('color'), soft, classroom, elective: form.elements.elective.checked };
       let target = store.data.courses.find(c => c.id === existing?.id);
       if (!target) store.data.courses.push(target = normalizeCourse({ id: code, ...fields }, store.data.courses.length));
       Object.assign(target, fields);
@@ -248,12 +253,21 @@ export async function removeCourse(id) {
 
 /* ---------- Examination results ---------- */
 const subjectRow = (subject = {}) => html`<div class="edit-row subject-row" data-row data-id="${subject.id || ''}">
-  <input class="input" name="subjectCode" maxlength="20" value="${subject.code || ''}" placeholder="${t('result.code')}" aria-label="${t('result.code')}">
+  <input class="input" name="subjectCode" data-input="result-code" maxlength="20" value="${subject.code || ''}" placeholder="${t('result.code')}" aria-label="${t('result.code')}">
   <input class="input" name="subjectName" maxlength="200" value="${subject.name || ''}" placeholder="${t('result.subject')}" aria-label="${t('result.subject')}">
-  <input class="input" name="subjectCredit" data-input="result-subjects" type="number" min="0" max="30" step="any" inputmode="decimal" value="${subject.credit ?? ''}" placeholder="${t('result.credit')}" aria-label="${t('result.credit')}">
+  <input class="input" name="subjectCredit" data-input="result-credit" type="number" min="0" max="30" step="any" inputmode="decimal" value="${subject.credit ?? ''}" placeholder="${t('result.credit')}" aria-label="${t('result.credit')}">
   <select class="input" name="subjectGrade" data-input="result-subjects" aria-label="${t('result.grade')}"><option value="">${t('result.grade')}</option>
     ${GRADES.map(g => html`<option value="${g}" ${subject.grade === g ? 'selected' : ''}>${g}</option>`)}</select>
   ${removeButton()}</div>`;
+
+/** Fills a subject's credit from its code unless one was typed by hand. */
+function creditForRow(row) {
+  const credit = row.querySelector('[name="subjectCredit"]');
+  if (credit.value !== '' && !credit.dataset.auto) return;
+  const found = creditFromCode(row.querySelector('[name="subjectCode"]').value);
+  credit.value = found ?? '';
+  credit.dataset.auto = found ? '1' : '';
+}
 
 const readSubjects = form => [...form.querySelectorAll('.subject-row')]
   .map(row => ({
@@ -265,20 +279,68 @@ const readSubjects = form => [...form.querySelectorAll('.subject-row')]
   }))
   .filter(s => s.code || s.name || s.grade);
 
+const totalBox = (name, label, value) => html`<div class="field"><label for="f-${name}">${label}</label>
+  <input id="f-${name}" name="${name}" data-input="result-total" type="number" min="0" step="any" inputmode="decimal" value="${value ?? ''}"></div>`;
+
 /** One block of the slip's totals table: this examination and cumulative. */
 const slipPair = (title, first, firstValue, second, secondValue) => html`<fieldset class="slip-group"><legend>${title}</legend>
-  <div class="slip-pair">${input(first, t('result.thisExam'), firstValue, { type: 'number' })}${input(second, t('result.cumulativeSlip'), secondValue, { type: 'number' })}</div></fieldset>`;
+  <div class="slip-pair">${totalBox(first, t('result.thisExam'), firstValue)}${totalBox(second, t('result.cumulativeSlip'), secondValue)}</div></fieldset>`;
 
-/** Live totals under the subject list. */
-function showGpa(form) {
-  const out = form?.querySelector('#calc-gpa');
-  if (!out) return;
-  const totals = subjectTotals(readSubjects(form));
-  out.textContent = totals === null ? t('result.calcNone')
-    : t('result.calc', { points: totals.points.toFixed(2), credits: totals.credits, gpa: totals.gpa.toFixed(2) });
+const SLIP_FIELDS = ['points', 'credits', 'gpa', 'totalPoints', 'totalCredits', 'cgpa'];
+const DECIMALS = new Set(['points', 'gpa', 'totalPoints', 'cgpa']);
+const shown = (name, value) => (value === null || value === undefined ? '' : DECIMALS.has(name) ? value.toFixed(2) : String(value));
+
+/** The totals as the app would work them out from what is in the form now. */
+function formTotals(form, record) {
+  const typed = name => numberOrNull(form.elements[name].value, 100000);
+  const subjects = subjectTotals(readSubjects(form));
+  // A box typed by hand feeds the boxes worked out from it.
+  const own = name => (form.elements[name].dataset.manual ? typed(name) : subjects?.[name] ?? typed(name));
+  const points = own('points');
+  const credits = own('credits');
+  const gpa = points !== null && credits ? ratio(points, credits) : null;
+  const total = cumulativeTotals(store.data.results,
+    { id: record, program: form.elements.program.value, number: Number(form.elements.number.value) },
+    { points, credits });
+  const sum = name => (form.elements[name].dataset.manual ? typed(name) : total[name]);
+  const totalPoints = sum('totalPoints');
+  const totalCredits = sum('totalCredits');
+  const cgpa = totalPoints !== null && totalCredits ? ratio(totalPoints, totalCredits) : null;
+  return { points, credits, gpa, totalPoints, totalCredits, cgpa };
 }
 
-export const resultInputs = { 'result-subjects': element => showGpa(element.closest('form')) };
+/** Keeps the boxes the user has not typed in up to date. */
+function fillTotals(form) {
+  if (!form?.querySelector('.slip-totals')) return;
+  const totals = formTotals(form, form.querySelector('.slip-totals').dataset.record);
+  for (const name of SLIP_FIELDS) {
+    const box = form.elements[name];
+    if (!box.dataset.manual) box.value = shown(name, totals[name]);
+  }
+}
+
+/** On opening: a saved figure that differs from the app's own was typed from the slip, so keep it. */
+function markSlipFigures(form, saved) {
+  for (const name of SLIP_FIELDS) {
+    if (saved[name] !== null && saved[name] !== undefined) form.elements[name].dataset.manual = '1';
+  }
+  for (const name of SLIP_FIELDS) {
+    const box = form.elements[name];
+    if (!box.dataset.manual) continue;
+    delete box.dataset.manual;
+    const worked = formTotals(form, saved.id)[name];
+    if (worked === null || Math.abs(worked - saved[name]) > 0.001) box.dataset.manual = '1';
+  }
+  fillTotals(form);
+}
+
+export const resultInputs = {
+  'result-subjects': element => fillTotals(element.closest('form')),
+  'result-code': element => { creditForRow(element.closest('.subject-row')); fillTotals(element.closest('form')); },
+  'result-credit': element => { element.dataset.auto = ''; fillTotals(element.closest('form')); },
+  // Clearing a box hands it back to the app.
+  'result-total': element => { element.dataset.manual = element.value === '' ? '' : '1'; fillTotals(element.closest('form')); }
+};
 const semesterOptions = programme => Array.from({ length: PROGRAMMES[programme].semesters }, (_, i) =>
   [String(i + 1), `${semesterName(programme, i + 1)} (${termLabel(programme, i + 1)})`]);
 
@@ -290,6 +352,7 @@ export const resultChanges = {
     const number = element.closest('form').elements.number;
     number.innerHTML = String(html`${semesterOptions(programme).map(([value, label]) => html`<option value="${value}">${label}</option>`)}`);
     if (slot?.program === programme) number.value = String(slot.number);
+    fillTotals(element.closest('form'));
   }
 };
 
@@ -305,14 +368,14 @@ export function openResultForm(id, { focusFiles = false } = {}) {
     body: html`<div class="grid-2">
         <div class="field"><label for="f-program">${t('result.programme')}</label>
           <select id="f-program" name="program" data-change="result-program">${PROGRAMME_NAMES.map(name => html`<option value="${name}" ${d.program === name ? 'selected' : ''}>${name}</option>`)}</select></div>
-        ${select('number', t('result.number'), semesterOptions(d.program), String(d.number || 1))}</div>
+        <div class="field"><label for="f-number">${t('result.number')}</label>
+          <select id="f-number" name="number" data-input="result-subjects">${semesterOptions(d.program).map(([value, label]) => html`<option value="${value}" ${value === String(d.number || 1) ? 'selected' : ''}>${label}</option>`)}</select></div></div>
       <div class="field"><span class="label">${t('result.subjects')}</span>
         <div class="rows" data-rows="subject">${(d.subjects.length ? d.subjects : [{}]).map(subjectRow)}</div>
         <div class="row"><button type="button" class="btn sm ghost" data-action="add-subject-row">${icon('plus')}${t('result.addSubject')}</button>
-          ${store.data.courses.length ? html`<button type="button" class="btn sm ghost" data-action="use-courses">${icon('book')}${t('result.useCourses')}</button>` : ''}</div>
-        <p class="help" id="calc-gpa"></p></div>
+          ${store.data.courses.length ? html`<button type="button" class="btn sm ghost" data-action="use-courses">${icon('book')}${t('result.useCourses')}</button>` : ''}</div></div>
       <fieldset><legend>${t('result.fromSlip')}</legend>
-        <div class="slip-totals">
+        <div class="slip-totals" data-record="${d.id}">
           ${slipPair(t('result.totalPoints'), 'points', d.points, 'totalPoints', d.totalPoints)}
           ${slipPair(t('result.totalCredits'), 'credits', d.credits, 'totalCredits', d.totalCredits)}
           ${slipPair(t('result.averagePoints'), 'gpa', d.gpa, 'cgpa', d.cgpa)}</div>
@@ -366,7 +429,7 @@ export function openResultForm(id, { focusFiles = false } = {}) {
       toast(t('result.saved'));
     }
   });
-  showGpa(panel);
+  markSlipFigures(panel.querySelector('form'), d);
   if (focusFiles) panel.querySelector('#f-slips')?.focus();
 }
 
@@ -426,7 +489,7 @@ export function openArchiveForm() {
   openModal({
     title: t('semester.archive'),
     body: html`<p>${t('semester.archiveHelp')}</p>
-      ${input('name', t('semester.name'), store.data.profile.semesterName || t('semester.default', { date: today().slice(0, 7) }), { max: 60 })}
+      ${input('name', t('semester.name'), store.data.profile.semesterName || currentSemesterName(), { max: 60 })}
       <label class="check-line"><input type="checkbox" name="keepCourses">${t('semester.keepCourses')}</label>`,
     actions: footer(false, '', '', t('semester.archiveNow')),
     onSubmit: form => {

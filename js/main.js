@@ -7,7 +7,7 @@ import { buildCalendar, calendarEvents } from './core/ics.js';
 import { t, setLanguage, language } from './i18n/index.js';
 import { store, loadStore, onChange, save, savePrefs } from './store.js';
 import { initSync, localChanged, boot as bootSync, sync } from './services/sync.js';
-import { onDriveStatus, isConnected, syncDocuments, queueUpdate, checkServer } from './services/drive.js';
+import { onDriveStatus, onDriveRemoved, isConnected, syncDocuments, queueUpdate, checkServer } from './services/drive.js';
 import { legacyRecords, downloadBlob } from './services/files.js';
 import { checkReminders } from './services/notify.js';
 import { PAGES, TAB_PAGES, currentPage, navigate } from './ui/router.js';
@@ -131,6 +131,17 @@ function scheduleDrive() {
     await documents.refreshLocalFiles();
     syncDocuments().catch(error => toast(documents.driveError(error)));
   }, 1500);
+}
+
+const DRIVE_CHECK = 60 * 1000;
+let driveChecked = 0;
+/** Looks for changes made in Drive itself: on opening, on coming back, and once a minute. */
+async function checkDrive() {
+  if (document.hidden || !isConnected() || !navigator.onLine || Date.now() - driveChecked < 10000) return;
+  driveChecked = Date.now();
+  await documents.refreshLocalFiles();
+  // A failure shows in the Drive panel; repeating a message every minute would only annoy.
+  await syncDocuments({ pull: true, add: !sync.user }).catch(error => console.warn('Drive check failed:', error));
 }
 
 /** One-time move of file records from the old on-device list into the synced data. */
@@ -310,6 +321,7 @@ async function start() {
     account: () => { render(); }
   });
   onChange(() => { localChanged(); render(); scheduleDrive(); });
+  onDriveRemoved(n => toast(t('drive.removed', { n })));
   onDriveStatus(() => {
     if (['documents', 'results', 'settings'].includes(currentPage())) render();
   });
@@ -318,11 +330,16 @@ async function start() {
   render();
   renderFocus();
 
-  checkServer().then(scheduleDrive);
-  window.addEventListener('online', () => checkServer().then(scheduleDrive));
+  const syncDrive = () => checkServer().then(checkDrive);
+  window.addEventListener('online', syncDrive);
+  window.addEventListener('focus', checkDrive);
+  document.addEventListener('visibilitychange', checkDrive);
+  setInterval(checkDrive, DRIVE_CHECK);
   await migrateDocuments();
   // The cloud library is a deferred script, which has run by the time modules execute.
   await bootSync();
+  // After the account's records have loaded, so Drive is compared with the right list.
+  await syncDrive();
   if (currentPage() === 'settings' || !sync.user) render();
 
   checkReminders(describeAlert);

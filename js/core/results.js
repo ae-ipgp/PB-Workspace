@@ -38,6 +38,54 @@ export function subjectTotals(subjects) {
     : null;
 }
 
+/**
+ * The slip's totals table for one semester. `own` holds this examination's figures
+ * (typed or worked out); the cumulative ones add every earlier semester of the programme
+ * and stay null when any of them has no credit hours.
+ */
+export function cumulativeTotals(results, { id, program, number }, own) {
+  const earlier = results
+    .filter(r => r.program === program && r.id !== id && r.number && r.number < number)
+    .sort((a, b) => a.number - b.number);
+  const none = { totalPoints: null, totalCredits: null, cgpa: null };
+  if (own.points == null || !own.credits || earlier.length < number - 1) return none;
+  let points = 0;
+  let credits = 0;
+  for (const result of earlier) {
+    if (result.totalPoints != null && result.totalCredits) {
+      points = result.totalPoints;
+      credits = result.totalCredits;
+      continue;
+    }
+    const hours = countedCredits(result);
+    const gpa = gpaOf(result);
+    if (!hours || gpa === null) return none;
+    points += qualityOf(result, gpa, hours);
+    credits += hours;
+  }
+  const totalPoints = Math.round((points + own.points) * 100) / 100;
+  const totalCredits = credits + own.credits;
+  return { totalPoints, totalCredits, cgpa: ratio(totalPoints, totalCredits) };
+}
+
+/** A course's credit hours are the last digit of its code: PKUK6013 is 3, MPU6122 is 2. */
+export function creditFromCode(code) {
+  const digit = /\d{3}([1-9])\s*$/.exec(String(code || ''));
+  return digit ? Number(digit[1]) : null;
+}
+
+/** The semester running on a "YYYY-MM-DD" date: PPISMP first, then PISMP. Null outside both. */
+export function currentSlot(day) {
+  const [year, month] = String(day).split('-').map(Number);
+  const term = month >= 8 ? 1 : month <= 5 ? 2 : 3;
+  const academic = term === 1 ? year : year - 1;
+  for (const program of PROGRAMME_NAMES) {
+    const number = (academic - PROGRAMMES[program].intake) * 3 + term;
+    if (number >= 1 && number <= PROGRAMMES[program].semesters) return { program, number };
+  }
+  return null;
+}
+
 /** Total grade points ("jumlah nilai gred") behind a semester's PNGS. */
 function qualityOf(result, gpa, credits) {
   if (result.points != null) return result.points;

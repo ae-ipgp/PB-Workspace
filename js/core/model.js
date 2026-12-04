@@ -106,7 +106,7 @@ export function normalizeCourse(c, index = 0) {
   const [color, soft] = COURSE_COLORS[index % COURSE_COLORS.length];
   return {
     ...c, lecturer: text(c.lecturer, 160), color: hex(c.color, color), soft: hex(c.soft, soft),
-    classroom: safeUrl(c.classroom)
+    classroom: safeUrl(c.classroom), elective: Boolean(c.elective)
   };
 }
 

@@ -1,5 +1,20 @@
 # Changelog
 
+## 4.7
+**Added**
+- The result form fills in all six slip totals, and each can still be changed.
+- Courses can be marked as Elektif.
+- Files deleted in Google Drive are removed from the app, checked on opening, on returning and once a minute.
+
+**Changed**
+- "Guna kursus semasa" takes each course's credit from the last digit of its code.
+- Semester cards on the Results page open and close; "Tambah slip" hides once a slip is attached.
+- "Skala gred, pangkat dan kelas" is a button beside "Import keputusan".
+- "Semester semasa" shows the running semester's name, for example "PISMP · Tahun 1 Semester I".
+
+**Removed**
+- The "Segerakkan fail" and "Cari dalam Drive" buttons: both now happen automatically.
+
 ## 4.6
 **Changed**
 - The Results page uses the slip's wording: Purata nilai gred (this examination and cumulative) and Jumlah kredit.

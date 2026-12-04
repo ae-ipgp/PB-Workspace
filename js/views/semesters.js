@@ -10,6 +10,7 @@ import { pageHead, empty, date } from '../ui/components.js';
 import { openModal, closeModal, confirmDialog } from '../ui/modal.js';
 import { openArchiveForm, openProfileForm } from '../ui/forms.js';
 import { toast } from '../ui/toast.js';
+import { currentSemesterName, currentTermLabel } from '../ui/terms.js';
 import { icon } from '../ui/icons.js';
 import { fileRow } from './documents.js';
 
@@ -34,10 +35,10 @@ function card(s) {
 
 export function render() {
   const data = store.data;
-  const name = data.profile.semesterName || t('dash.semester');
+  const name = data.profile.semesterName || currentSemesterName();
   return html`${pageHead(t('nav.semesters'), t('semester.subtitle'))}
     <section class="card semester-current">
-      <div style="min-width:240px"><p class="eyebrow">${t('semester.current')}</p><h2>${name}</h2>
+      <div style="min-width:240px"><p class="eyebrow">${currentTermLabel()}</p><h2>${name}</h2>
         <p class="muted">${t('semester.currentCounts', { courses: data.courses.length, tasks: data.tasks.length, exams: data.exams.length })}</p></div>
       <div class="row"><button type="button" class="btn" data-action="edit-profile">${icon('edit')}${t('semester.rename')}</button>
         <button type="button" class="btn primary" data-action="archive-semester" ${data.tasks.length || data.exams.length || currentDocuments(data).length ? '' : 'disabled'}>${icon('archive')}${t('semester.archive')}</button></div>
@@ -70,7 +71,7 @@ export const actions = {
   'edit-profile': () => openProfileForm(),
   'view-semester': button => view(button.dataset.id),
   'restore-semester': button => {
-    if (!restoreSemester(store.data, button.dataset.id)) return toast(t('semester.restoreBlocked'));
+    if (!restoreSemester(store.data, button.dataset.id)) return toast(t('semester.restoreBlocked', { name: store.data.profile.semesterName || currentSemesterName() }));
     save();
     toast(t('toast.restored'));
   },

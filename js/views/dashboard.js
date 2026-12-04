@@ -6,6 +6,7 @@ import { t } from '../i18n/index.js';
 import { store } from '../store.js';
 import { sync, project } from '../services/sync.js';
 import { pageHead, empty, courseOf, courseTag, dateBlock, relativeDay, date, time } from '../ui/components.js';
+import { currentSemesterName } from '../ui/terms.js';
 import { icon } from '../ui/icons.js';
 
 const greeting = () => {
@@ -78,7 +79,7 @@ export function render() {
       <button type="button" class="btn primary" data-action="add-task">${icon('plus')}${t('task.add')}</button>`)}
     ${banners()}
     <section class="hero">
-      <div><p>${data.profile.semesterName || t('dash.semester')}</p>
+      <div><p>${data.profile.semesterName || currentSemesterName()}</p>
         <h2>${n.remaining ? t('dash.remaining', { n: n.remaining }) : t('dash.allDone')}</h2>
         <p>${next ? t('dash.upNext', { title: next.title, date: date(next.due) }) : overdue ? t('dash.catchUp', { n: overdue }) : t('dash.noDeadlines')}</p>
         <div class="hero-actions"><button type="button" class="btn" data-action="open-tasks" data-filter="open">${t('dash.manage')}</button>

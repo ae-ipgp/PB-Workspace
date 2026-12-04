@@ -6,6 +6,13 @@ export const KINDS = [
 ];
 const FIELD = new Map(KINDS);
 
+/**
+ * Whether a file we hold a record of was deleted in Google Drive. `lookup` is Drive's answer
+ * for that one file. "Not found" only counts if this account has shown the file before,
+ * so signing in with a different Google account never wipes the list.
+ */
+export const deletedInDrive = (lookup, seenBefore) => Boolean(lookup.trashed || (lookup.missing && seenBefore));
+
 export const recordKey = (kind, id) => `${kind}|${id}`;
 const copy = value => JSON.parse(JSON.stringify(value));
 

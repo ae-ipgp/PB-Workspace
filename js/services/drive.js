@@ -8,7 +8,8 @@ import { CONFIG } from '../config.js';
 import { isGoogleClientId } from '../core/keys.js';
 import { newId, normalizeDocument, DOC_CATEGORIES, RESULT_CATEGORY } from '../core/model.js';
 import { store, save, readJSON, writeJSON } from '../store.js';
-import { getBlob, putBlob, localIds, MAX_FILE_BYTES } from './files.js';
+import { getBlob, putBlob, deleteBlob, localIds, MAX_FILE_BYTES } from './files.js';
+import { deletedInDrive } from '../core/sync-core.js';
 
 const SETTINGS = 'pb-workspace-drive-config-v3';
 export const DRIVE_QUEUE = 'pb-ws-drive-queue';
@@ -19,7 +20,7 @@ const FOLDER_MIME = 'application/vnd.google-apps.folder';
 const SERVER = '/api/google';
 const RESULTS_FOLDER = 'Keputusan';
 
-const config = { clientId: '', accountId: '', accountEmail: '', folderId: '', linked: false, ...readJSON(SETTINGS, {}) };
+const config = { clientId: '', accountId: '', accountEmail: '', folderId: '', linked: false, seen: [], ...readJSON(SETTINGS, {}) };
 let token = '';
 let expires = 0;
 let running = null;
@@ -27,9 +28,11 @@ let serverReady = false;
 let renewing = null;
 let lastCheck = null;
 let notify = () => {};
+let removedListener = () => {};
 
 export const drive = { busy: false, error: '' };
 export const onDriveStatus = listener => { notify = listener; };
+export const onDriveRemoved = listener => { removedListener = listener; };
 export const builtInClient = () => isGoogleClientId(CONFIG.googleClientId);
 export const clientId = () => (builtInClient() ? CONFIG.googleClientId : config.clientId);
 const hasToken = () => Boolean(token) && Date.now() < expires - 60000;
@@ -45,7 +48,7 @@ export function setClientId(value) {
   const id = String(value || '').trim();
   if (!isGoogleClientId(id)) return false;
   if (id !== config.clientId) {
-    Object.assign(config, { clientId: id, accountId: '', accountEmail: '', folderId: '' });
+    Object.assign(config, { clientId: id, accountId: '', accountEmail: '', folderId: '', seen: [] });
     forget();
   }
   persist();
@@ -104,7 +107,7 @@ export const disconnect = forget;
 async function afterConnect() {
   const about = await json(`${API}/about?fields=user(emailAddress,permissionId,displayName)`);
   const accountId = String(about?.user?.permissionId || about?.user?.emailAddress || '');
-  if (config.accountId && config.accountId !== accountId) config.folderId = '';
+  if (config.accountId && config.accountId !== accountId) Object.assign(config, { folderId: '', seen: [] });
   config.accountId = accountId;
   config.accountEmail = about.user.emailAddress || about.user.displayName || '';
   persist();
@@ -301,8 +304,38 @@ async function uploadMissing() {
   return uploaded;
 }
 
-/** Apply deletions and renames, then upload anything Drive does not have yet. */
-export function syncDocuments() {
+/** Drops records (and device copies) of files that were deleted or binned in Drive. */
+async function removeDeleted() {
+  const tracked = store.data.documents.filter(d => d.driveId).map(d => ({ id: d.id, driveId: d.driveId }));
+  if (!tracked.length) return 0;
+  const live = new Set((await list(`trashed = false and mimeType != '${FOLDER_MIME}'`)).map(f => f.id));
+  const seen = new Set(config.seen);
+  const gone = new Set();
+  for (const { id, driveId } of tracked) {
+    if (live.has(driveId)) { seen.add(driveId); continue; }
+    // The list can lag behind, so ask about this one file before believing it is gone.
+    let lookup;
+    try { lookup = await json(`${API}/files/${encodeURIComponent(driveId)}?fields=trashed`); }
+    catch (error) {
+      if (error.status !== 404) throw error;
+      lookup = { missing: true };
+    }
+    if (deletedInDrive(lookup, seen.has(driveId))) gone.add(id);
+  }
+  config.seen = tracked.filter(d => seen.has(d.driveId) && !gone.has(d.id)).map(d => d.driveId);
+  persist();
+  if (!gone.size) return 0;
+  await Promise.all([...gone].map(id => deleteBlob(id).catch(() => {})));
+  store.data.documents = store.data.documents.filter(d => !gone.has(d.id));
+  save();
+  return gone.size;
+}
+
+/**
+ * Keeps this app and Drive the same: sends deletions, renames and new files, and with `pull`
+ * also applies what was deleted or added on the Drive side.
+ */
+export function syncDocuments({ pull = false, add = false } = {}) {
   if (!isConnected() || !navigator.onLine) return Promise.resolve(0);
   if (running) return running;
   drive.busy = true;
@@ -311,7 +344,15 @@ export function syncDocuments() {
   running = (async () => {
     try {
       await processQueue();
-      return await uploadMissing();
+      const uploaded = await uploadMissing();
+      if (pull) {
+        const removed = await removeDeleted();
+        // Only without an account: with one, the list already syncs, and a file still waiting to be
+        // deleted by another device must not be brought back.
+        if (add) await scanDrive();
+        if (removed) removedListener(removed);
+      }
+      return uploaded;
     } catch (error) {
       drive.error = error.message;
       throw error;
@@ -338,6 +379,7 @@ export async function scanDrive() {
   if (!root) return 0;
   const skip = new Set(readQueue().trash.map(x => x.docId));
   let found = 0;
+  let linked = 0;
   for (const folder of await list(`trashed = false and mimeType = '${FOLDER_MIME}' and '${root}' in parents`)) {
     for (const file of await list(`trashed = false and '${folder.id}' in parents`)) {
       const props = file.appProperties || {};
@@ -345,7 +387,7 @@ export async function scanDrive() {
       const course = isResult ? '' : props.pbCourse || folder.name;
       if (!props.pbDocId || !(isResult || DOC_CATEGORIES.includes(props.pbCategory)) || skip.has(props.pbDocId)) continue;
       const known = findDoc(props.pbDocId);
-      if (known) { if (!known.driveId) known.driveId = file.id; continue; }
+      if (known) { if (!known.driveId) { known.driveId = file.id; linked++; } continue; }
       if (isResult ? !store.data.results.some(r => r.id === props.pbResult) : !store.data.courses.some(c => c.id === course)) continue;
       store.data.documents.push(normalizeDocument({
         id: props.pbDocId, course, resultId: isResult ? props.pbResult : '', category: props.pbCategory, name: file.name, size: file.size,
@@ -354,6 +396,6 @@ export async function scanDrive() {
       found++;
     }
   }
-  save();
+  if (found || linked) save();
   return found;
 }

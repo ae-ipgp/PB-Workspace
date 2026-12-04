@@ -1,3 +1,5 @@
+import { creditFromCode, cumulativeTotals, currentSlot } from '../js/core/results.js';
+import { deletedInDrive } from '../js/core/sync-core.js';
 import { normalizeCourse } from '../js/core/model.js';
 import { duration } from '../js/core/dates.js';
 import test from 'node:test';
@@ -232,4 +234,29 @@ test('the slip totals are kept and win over the subjects', () => {
   assert.equal('rank' in results[0], false);
   const programme = summarize(results).programmes[0];
   assert.deepEqual([programme.semesters[0].gpa, programme.cgpa, programme.credits, programme.estimated], [3, 3.3, 20, false]);
+});
+
+test('course credits come from the last digit of the course code', () => {
+  assert.deepEqual(['PKUK6013', 'MPU6122', 'EDUP 6023', 'ABC', ''].map(creditFromCode), [3, 2, 3, null, null]);
+  assert.equal(normalizeCourse({ id: 'A', name: 'B', elective: true }).elective, true);
+});
+
+test('cumulative slip totals add the earlier semesters of the same programme', () => {
+  const earlier = [{ id: 'a', program: 'PPISMP', number: 1, points: 30, credits: 10, gpa: 3, subjects: [] }];
+  const now = { id: 'new', program: 'PPISMP', number: 2 };
+  assert.deepEqual(cumulativeTotals(earlier, now, { points: 36, credits: 10 }), { totalPoints: 66, totalCredits: 20, cgpa: 3.3 });
+  assert.equal(cumulativeTotals([], now, { points: 36, credits: 10 }).cgpa, null);
+});
+
+test('the running semester follows the calendar', () => {
+  assert.deepEqual(['2025-08-01', '2026-02-01', '2026-06-15', '2026-12-04'].map(currentSlot), [
+    { program: 'PPISMP', number: 1 }, { program: 'PPISMP', number: 2 }, { program: 'PPISMP', number: 3 }, { program: 'PISMP', number: 1 }]);
+  assert.equal(currentSlot('2025-01-01'), null);
+});
+
+test('only a real deletion in Drive removes a file', () => {
+  assert.equal(deletedInDrive({ trashed: true }, false), true);
+  assert.equal(deletedInDrive({ missing: true }, true), true);
+  assert.equal(deletedInDrive({ missing: true }, false), false);
+  assert.equal(deletedInDrive({ trashed: false }, true), false);
 });

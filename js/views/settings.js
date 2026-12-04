@@ -10,9 +10,12 @@ import { pageHead } from '../ui/components.js';
 import { syncLabel } from '../ui/account.js';
 import { confirmDialog } from '../ui/modal.js';
 import { toast } from '../ui/toast.js';
+import { currentSemesterName } from '../ui/terms.js';
 import { icon } from '../ui/icons.js';
 
-export const APP_VERSION = '4.6';
+const semesterNow = () => store.data.profile.semesterName || currentSemesterName();
+
+export const APP_VERSION = '4.7';
 let installPrompt = null;
 
 export function captureInstall(rerender) {
@@ -59,7 +62,7 @@ export function render() {
         ${setting(t('data.export'), t('data.exportHelp'), button('export-backup', t('data.export'), 'download'))}
         ${setting(t('data.import'), t('data.importHelp'), button('import-backup', t('data.import'), 'upload'))}
         ${setting(t('semester.archive'), t('semester.archiveShort'), html`<button type="button" class="btn sm" data-action="nav" data-page="semesters">${icon('archive')}${t('nav.semesters')}</button>`)}
-        ${setting(t('data.reset'), t('data.resetHelp'), button('reset-data', t('data.reset'), 'trash', 'danger'))}`)}
+        ${setting(t('data.reset'), t('data.resetHelp', { name: semesterNow() }), button('reset-data', t('data.reset'), 'trash', 'danger'))}`)}
       ${group(t('settings.app'), html`
         ${setting(t('app.install'), standalone ? t('app.installed') : t('app.installHelp'), installPrompt ? button('install-app', t('app.install'), 'download', 'primary') : '')}
         ${setting(t('app.offline'), navigator.serviceWorker?.controller ? t('app.offlineReady') : t('app.offlinePending'))}
@@ -85,7 +88,7 @@ export const actions = {
   'reset-data': async () => {
     const ok = await confirmDialog({
       title: t('data.reset'),
-      message: t(sync.user ? 'data.resetSynced' : 'data.resetLocal'),
+      message: t(sync.user ? 'data.resetSynced' : 'data.resetLocal', { name: semesterNow() }),
       confirm: t('data.reset'),
       typeWord: 'RESET'
     });

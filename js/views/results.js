@@ -10,7 +10,7 @@ import { importResults } from '../services/backup.js';
 import { pageHead, empty, date } from '../ui/components.js';
 import { openResultForm } from '../ui/forms.js';
 import { semesterName, termLabel, shortName } from '../ui/terms.js';
-import { confirmDialog, closeModal } from '../ui/modal.js';
+import { openModal, confirmDialog, closeModal } from '../ui/modal.js';
 import { toast } from '../ui/toast.js';
 import { icon } from '../ui/icons.js';
 import { fileRow, drivePanel } from './documents.js';
@@ -18,6 +18,8 @@ import { fileRow, drivePanel } from './documents.js';
 export const two = value => (value === null || value === undefined ? '—' : value.toFixed(2));
 export const resultName = r => semesterName(r.program, r.number);
 const filesOf = id => store.data.documents.filter(d => d.resultId === id);
+// Semester cards the user has opened, so a redraw does not close them again.
+const opened = new Set();
 
 const tile = (label, value, note) => html`<div class="card result-tile"><span>${label}</span><strong>${value}</strong>${note ? html`<small>${note}</small>` : ''}</div>`;
 
@@ -90,8 +92,7 @@ function ranking(list) {
 }
 
 function scale() {
-  return html`<details class="card scale-card"><summary>${t('result.scale')}</summary>
-    <p class="muted">${t('result.scaleNote')}</p>
+  return html`<p class="muted">${t('result.scaleNote')}</p>
     <div class="scale-grid">
       <div class="table-wrap"><table><thead><tr><th class="mid">${t('result.marksRange')}</th><th class="mid">${t('result.grade')}</th><th class="mid">${t('result.points')}</th><th>${t('result.remark')}</th></tr></thead>
         <tbody>${GRADE_SCALE.map((g, i) => html`<tr><td class="mid">${g.min}–${i ? GRADE_SCALE[i - 1].min - 1 : 100}</td><td class="mid"><b>${g.grade}</b></td>
@@ -102,7 +103,7 @@ function scale() {
           <tbody>${bands.map((band, i) => html`<tr><td>${t(`standing.${band.key}`)}</td>
             <td class="num">${band.min.toFixed(2)}–${i ? (bands[i - 1].min - 0.01).toFixed(2) : '4.00'}</td></tr>`)}</tbody></table>`;
       })}</div>
-    </div></details>`;
+    </div>`;
 }
 
 function card(s) {
@@ -115,10 +116,12 @@ function card(s) {
     r.points !== null && r.points !== undefined ? t('result.pointsFact', { n: two(r.points) }) : ''
   ].filter(Boolean);
   const failed = r.subjects.filter(x => isFail(x.grade)).length;
-  return html`<article class="card result-card">
-    <div class="spread"><div><h3>${resultName(r)}</h3><p class="muted">${facts.join(' · ')}</p></div>
+  return html`<details class="card result-card" ${opened.has(r.id) ? 'open' : ''}>
+    <summary data-action="toggle-result" data-id="${r.id}"><div><h3>${resultName(r)}</h3><p class="muted">${facts.join(' · ')}</p></div>
       <div class="result-average"><p>${t('result.averagePoints')}</p>
-        <div class="result-figures"><div><span>${t('result.thisExam')}</span><b>${two(gpaOf(r))}</b></div><div><span>${t('result.cumulativeSlip')}</span><b>${s.estimated ? '≈ ' : ''}${two(s.cgpa)}</b></div></div></div></div>
+        <div class="result-figures"><div><span>${t('result.thisExam')}</span><b>${two(gpaOf(r))}</b></div><div><span>${t('result.cumulativeSlip')}</span><b>${s.estimated ? '≈ ' : ''}${two(s.cgpa)}</b></div></div></div>
+      <span class="result-chevron" aria-hidden="true">${icon('right')}</span></summary>
+    <div class="result-body">
     ${r.outcome || failed ? html`<div class="row">${r.outcome ? html`<span class="chip">${r.outcome}</span>` : ''}
       ${failed ? html`<span class="chip bad">${icon('alert')}${t('result.failed', { n: failed })}</span>` : ''}</div>` : ''}
     ${r.subjects.length ? html`<div class="table-wrap"><table><thead><tr><th>${t('result.subject')}</th><th class="mid">${t('result.credit')}</th><th class="mid">${t('result.grade')}</th><th class="mid">${t('result.points')}</th></tr></thead>
@@ -127,8 +130,8 @@ function card(s) {
     ${r.notes ? html`<p class="result-notes">${r.notes}</p>` : ''}
     ${files.length ? html`<div class="rows">${files.map(fileRow)}</div>` : html`<p class="muted">${t('result.noSlip')}</p>`}
     <div class="row"><button type="button" class="btn sm" data-action="edit-result" data-id="${r.id}">${icon('edit')}${t('common.edit')}</button>
-      <button type="button" class="btn sm ghost" data-action="add-result-file" data-id="${r.id}">${icon('upload')}${t('result.addSlip')}</button></div>
-  </article>`;
+      ${files.length ? '' : html`<button type="button" class="btn sm ghost" data-action="add-result-file" data-id="${r.id}">${icon('upload')}${t('result.addSlip')}</button>`}</div>
+    </div></details>`;
 }
 
 export function render() {
@@ -137,7 +140,8 @@ export function render() {
   const slot = nextSlot(results);
   const latestFirst = [...summary.programmes].reverse();
   const attached = store.data.documents.some(d => d.resultId);
-  const buttons = html`<button type="button" class="btn" data-action="import-results">${icon('upload')}${t('result.import')}</button>
+  const buttons = html`<button type="button" class="btn" data-action="grade-scale">${icon('award')}${t('result.scale')}</button>
+    <button type="button" class="btn" data-action="import-results">${icon('upload')}${t('result.import')}</button>
     <button type="button" class="btn primary" data-action="add-result">${icon('plus')}${t('result.add')}</button>`;
   return html`${pageHead(t('nav.results'), t('result.subtitle'), buttons)}
     ${!results.length ? empty(t('result.none'), t('result.noneHelp'), html`<button type="button" class="btn sm" data-action="add-result">${t('result.add')}</button>`, 'award') : ''}
@@ -151,8 +155,7 @@ export function render() {
       </div>` : ''}
     ${attached ? drivePanel() : ''}
     ${latestFirst.map(p => html`<h2 class="group-title">${p.program} · ${t('result.bySemester')}</h2>
-      <div class="result-list">${[...p.semesters].reverse().map(card)}</div>`)}
-    ${scale()}`;
+      <div class="result-list">${[...p.semesters].reverse().map(card)}</div>`)}`;
 }
 
 export async function removeResult(id) {
@@ -194,6 +197,12 @@ function chooseImport() {
 
 export const actions = {
   'add-result': () => openResultForm(),
+  'grade-scale': () => openModal({ title: t('result.scale'), body: scale(), wide: true }),
+  // Runs before the browser flips the card.
+  'toggle-result': summary => {
+    if (summary.parentElement.open) opened.delete(summary.dataset.id);
+    else opened.add(summary.dataset.id);
+  },
   'edit-result': button => openResultForm(button.dataset.id),
   'add-result-file': button => openResultForm(button.dataset.id, { focusFiles: true }),
   'delete-result': button => removeResult(button.dataset.id),

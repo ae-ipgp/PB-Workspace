@@ -2,10 +2,11 @@ import { html } from '../core/html.js';
 import { currentDocuments, DOC_CATEGORIES } from '../core/model.js';
 import { t, locale } from '../i18n/index.js';
 import { store, save } from '../store.js';
+import { sync } from '../services/sync.js';
 import { getBlob, deleteBlob, localIds, readableSize, downloadBlob } from '../services/files.js';
 import {
   drive, clientId, isConnected, staysConnected, accountEmail, folderUrl, connect, disconnect, syncDocuments,
-  scanDrive, fetchBlob, queueTrash, setClientId, builtInClient
+  fetchBlob, queueTrash, setClientId, builtInClient
 } from '../services/drive.js';
 import { pageHead, empty, courseTag } from '../ui/components.js';
 import { openUploadForm } from '../ui/forms.js';
@@ -43,8 +44,7 @@ export function drivePanel() {
   return html`<section class="card" style="margin-bottom:16px">
     <div class="spread"><div class="row">${icon('cloud')}<div><h3>Google Drive</h3><p class="muted">${status} ${lasting}</p></div></div>
       <div class="row">${!clientId() ? html`<button type="button" class="btn sm" data-action="nav" data-page="settings">${t('drive.setup')}</button>`
-        : connected ? html`<button type="button" class="btn sm primary" data-action="drive-sync" ${drive.busy ? 'disabled' : ''}>${t('drive.syncNow')}</button>
-            <button type="button" class="btn sm" data-action="drive-scan" ${drive.busy ? 'disabled' : ''}>${t('drive.scan')}</button>
+        : connected ? html`${drive.error ? html`<button type="button" class="btn sm primary" data-action="drive-sync" ${drive.busy ? 'disabled' : ''}>${t('drive.retry')}</button>` : ''}
             ${folderUrl() ? html`<a class="btn sm" href="${folderUrl()}" target="_blank" rel="noopener noreferrer">${t('drive.openFolder')}</a>` : ''}
             <button type="button" class="btn sm ghost" data-action="drive-disconnect">${t('drive.disconnect')}</button>`
           : html`<button type="button" class="btn sm primary" data-action="drive-connect">${t('drive.connect')}</button>`}</div></div>
@@ -151,10 +151,9 @@ export const actions = {
     save();
     toast(t('toast.fileDeleted'));
   },
-  'drive-connect': () => guarded(async () => { await connect(); toast(t('drive.connected')); await syncDocuments(); }),
+  'drive-connect': () => guarded(async () => { await connect(); toast(t('drive.connected')); await syncDocuments({ pull: true, add: !sync.user }); }),
   'drive-disconnect': () => disconnect(),
-  'drive-sync': () => guarded(async () => { const n = await syncDocuments(); toast(t('drive.uploaded', { n })); }),
-  'drive-scan': () => guarded(async () => { const n = await scanDrive(); toast(t('drive.found', { n })); }),
+  'drive-sync': () => guarded(async () => { const n = await syncDocuments({ pull: true, add: !sync.user }); toast(t('drive.uploaded', { n })); }),
   'save-client-id': button => {
     const value = button.closest('.setting').querySelector('input').value;
     toast(t(setClientId(value) ? 'toast.saved' : 'error.clientId'));
