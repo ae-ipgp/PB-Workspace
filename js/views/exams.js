@@ -3,7 +3,9 @@ import { daysUntil, formatTimeRange, duration } from '../core/dates.js';
 import { t, locale } from '../i18n/index.js';
 import { store, save } from '../store.js';
 import { formatTopics } from '../core/model.js';
-import { pageHead, empty, courseOf, courseTag, date, linkChips, relativeDay, courseName } from '../ui/components.js';
+import { pageHead, empty, courseOf, courseTag, date, linkChips, relativeDay, courseName, isFresh, markFresh } from '../ui/components.js';
+import { semesterComplete } from '../core/model.js';
+import { celebrateDone } from '../ui/finish.js';
 import { icon } from '../ui/icons.js';
 
 const order = (a, b) => (a.date || '9999').localeCompare(b.date || '9999') || (a.time || '24').localeCompare(b.time || '24');
@@ -30,7 +32,7 @@ function card(exam) {
   const length = lengthText(exam);
   const topics = formatTopics(exam.topics);
   const hasNotes = exam.links.length || exam.notes;
-  return html`<article class="card exam-card" style="--c:${course.color}">
+  return html`<article class="card exam-card ${isFresh(exam.id) ? 'fresh' : ''} ${exam.status === 'completed' ? 'finished' : ''}" style="--c:${course.color}">
     <div class="exam-date">${exam.date
       ? html`<span>${date(exam.date, { weekday: 'short' })}</span><b>${date(exam.date, { day: 'numeric' })}</b><span>${date(exam.date, { month: 'short' })}</span>`
       : html`<b>–</b><span>TBA</span>`}</div>
@@ -70,7 +72,10 @@ export const actions = {
   'toggle-exam': button => {
     const exam = store.data.exams.find(x => x.id === button.dataset.id);
     if (!exam) return;
+    const was = semesterComplete(store.data);
     exam.status = exam.status === 'completed' ? 'pending' : 'completed';
+    if (exam.status === 'completed') { markFresh(exam.id); celebrateDone(button, was); }
     save();
+    if (exam.status === 'completed') celebrateDone.after(was);
   }
 };

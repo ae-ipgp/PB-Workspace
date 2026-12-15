@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.10 - Celebrations, ending a semester, new look
+- Ticking off a task, handing it in or finishing an exam plays a confetti burst, a tick that draws itself and a gentle glow.
+- When every task and exam is finished, the app showers confetti, shows a banner on the dashboard and offers to end the semester; after archiving it offers to start the new semester.
+- New look: layered surfaces, soft background glow, lift-on-hover cards, springy buttons, animated hero, floating tab bar on phones, count-up figures. All motion stops with reduced-motion.
+
 ## 4.9
 **Added**
 - A startup animation when the app is opened. Tap to skip; it does not replay on reload, and is still when the device asks for less motion.

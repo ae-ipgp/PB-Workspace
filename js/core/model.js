@@ -202,6 +202,13 @@ export function validateImported(v) {
 
 /* ---------- Task rules ---------- */
 /** A written test has nothing to hand in, so completing it is enough. */
+/** Everything planned for the semester is finished: a task is done when handed in (or passed, for a test) and every exam is over. */
+export const semesterComplete = data => {
+  if (!data.tasks.length && !data.exams.length) return false;
+  return data.tasks.every(task => !(needsSubmission(task) ? !task.submitted : !task.completed))
+    && data.exams.every(exam => exam.status === 'completed');
+};
+
 export const needsSubmission = t => t.type !== 'Ujian';
 export const actionable = t => (needsSubmission(t) ? !t.submitted : !t.completed);
 export const sortDue = (a, b) =>

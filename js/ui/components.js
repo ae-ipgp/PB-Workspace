@@ -8,6 +8,11 @@ import { icon } from './icons.js';
 
 /** The chosen campus, or a prompt to choose one. */
 export const campusName = () => store.data.profile.campus || t('settings.campusUnset');
+// Records just ticked off: their cards play a short celebration when redrawn.
+const fresh = new Set();
+export const markFresh = id => { fresh.add(id); setTimeout(() => fresh.delete(id), 1400); };
+export const isFresh = id => fresh.has(id);
+
 export const courseOf = id => store.data.courses.find(c => c.id === id)
   || { id: id || '?', name: t('course.unknown'), color: '#657c9c', lecturer: '' };
 export const courseName = course => courseTitle(course, t('course.electiveShort'));
@@ -48,7 +53,7 @@ export function taskCard(task) {
   const days = task.due ? daysUntil(task.due) : null;
   const done = !actionable(task);
   const steps = task.checklist;
-  return html`<article class="task ${done ? 'done' : ''}" style="--c:${course.color}">
+  return html`<article class="task ${done ? 'done' : ''} ${isFresh(task.id) ? 'fresh' : ''}" style="--c:${course.color}">
     <button type="button" class="check" data-action="toggle-complete" data-id="${task.id}" aria-pressed="${String(task.completed)}"
       aria-label="${t(task.completed ? 'task.unmarkDone' : 'task.markDone')}: ${task.title}" title="${t(task.completed ? 'task.unmarkDone' : 'task.markDone')}">${task.completed ? icon('check') : ''}</button>
     <div class="task-main">

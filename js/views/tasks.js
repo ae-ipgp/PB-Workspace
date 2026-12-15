@@ -1,9 +1,10 @@
 import { html } from '../core/html.js';
 import { daysUntil } from '../core/dates.js';
-import { counts, actionable, needsSubmission, sortDue, setTaskFlags } from '../core/model.js';
+import { counts, actionable, needsSubmission, sortDue, setTaskFlags, semesterComplete } from '../core/model.js';
 import { t } from '../i18n/index.js';
 import { store, save, savePrefs } from '../store.js';
-import { pageHead, empty, taskCard, courseOf, courseName } from '../ui/components.js';
+import { pageHead, empty, taskCard, courseOf, courseName, markFresh } from '../ui/components.js';
+import { celebrateDone } from '../ui/finish.js';
 import { navigate } from '../ui/router.js';
 import { toast } from '../ui/toast.js';
 import { icon } from '../ui/icons.js';
@@ -87,16 +88,22 @@ export const actions = {
   'toggle-complete': button => {
     const task = find(button.dataset.id);
     if (!task) return;
+    const was = semesterComplete(store.data);
     setTaskFlags(task, { completed: !task.completed });
+    if (task.completed) { markFresh(task.id); celebrateDone(button, was); }
     save();
     toast(t(task.completed ? 'toast.completed' : 'toast.uncompleted'));
+    if (task.completed) celebrateDone.after(was);
   },
   'toggle-submitted': button => {
     const task = find(button.dataset.id);
     if (!task) return;
+    const was = semesterComplete(store.data);
     setTaskFlags(task, { submitted: !task.submitted });
+    if (task.submitted) { markFresh(task.id); celebrateDone(button, was); }
     save();
     toast(t(task.submitted ? 'toast.submitted' : 'toast.unsubmitted'));
+    if (task.submitted) celebrateDone.after(was);
   }
 };
 

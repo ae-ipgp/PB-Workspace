@@ -7,7 +7,7 @@ import {
   setTaskFlags, MAX_TOPIC, renameCourse, deleteCourse, currentDocuments, archiveSemester, normalizeResult,
   TASK_TYPES, DOC_CATEGORIES, COURSE_COLORS, RESULT_CATEGORY
 } from '../core/model.js';
-import { GRADES, PROGRAMME_NAMES, nextSlot, calculatedGpa, subjectTotals, cumulativeTotals, creditFromCode, ratio } from '../core/results.js';
+import { GRADES, PROGRAMME_NAMES, nextSlot, currentSlot, followingSlot, calculatedGpa, subjectTotals, cumulativeTotals, creditFromCode, ratio } from '../core/results.js';
 import { PROGRAMMES, CAMPUSES } from '../config.js';
 import { t } from '../i18n/index.js';
 import { store, save } from '../store.js';
@@ -15,6 +15,7 @@ import { putBlob, deleteBlob, MAX_FILE_BYTES, readableSize } from '../services/f
 import { clientId, queueTrash, queueUpdate } from '../services/drive.js';
 import { openModal, closeModal, confirmDialog } from './modal.js';
 import { semesterName, termLabel, currentSemesterName } from './terms.js';
+import { navigate } from './router.js';
 import { toast } from './toast.js';
 import { icon } from './icons.js';
 
@@ -508,6 +509,30 @@ export function openArchiveForm() {
       archiveSemester(store.data, name, { keepCourses: form.elements.keepCourses.checked });
       save();
       toast(t('toast.archived'));
+      // The old semester is closed: offer to open the next one straight away.
+      openNewSemesterForm();
+      return false;
+    }
+  });
+}
+
+/** After ending a semester: name the next one, or leave it to the calendar. */
+export function openNewSemesterForm() {
+  const next = followingSlot(currentSlot(today()));
+  openModal({
+    title: t('semester.newTitle'),
+    body: html`<p>${t('semester.newHelp')}</p>
+      ${input('name', t('semester.name'), next ? semesterName(next.program, next.number) : '', { max: 60, placeholder: t('semester.nameHint') })}
+      ${store.data.courses.length ? '' : html`<p class="help">${t('semester.newCourses')}</p>`}`,
+    actions: html`<button type="button" class="btn" data-action="close-modal">${t('semester.later')}</button>
+      <button type="submit" class="btn primary">${t('semester.start')}</button>`,
+    onSubmit: form => {
+      const name = form.elements.name.value.trim();
+      if (!name) return t('error.semesterName');
+      store.data.profile = { ...store.data.profile, semesterName: name };
+      save();
+      toast(t('semester.started'));
+      if (!store.data.courses.length) navigate('courses');
     }
   });
 }

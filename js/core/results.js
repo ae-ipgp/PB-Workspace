@@ -73,6 +73,14 @@ export function cumulativeTotals(results, { id, program, number }, own) {
   return { totalPoints, totalCredits, cgpa: ratio(totalPoints, totalCredits) };
 }
 
+/** The semester after `slot`: the next one of the programme, or the first of the next programme. */
+export function followingSlot(slot) {
+  if (!slot) return null;
+  if (slot.number < PROGRAMMES[slot.program].semesters) return { program: slot.program, number: slot.number + 1 };
+  const next = PROGRAMME_NAMES[PROGRAMME_NAMES.indexOf(slot.program) + 1];
+  return next ? { program: next, number: 1 } : null;
+}
+
 /** A course's credit hours are the last digit of its code: PKUK6013 is 3, MPU6122 is 2. */
 export function creditFromCode(code) {
   const digit = /\d{3}([1-9])\s*$/.exec(String(code || ''));

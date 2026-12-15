@@ -1,6 +1,6 @@
 import { html } from '../core/html.js';
 import { today, daysUntil, addDays } from '../core/dates.js';
-import { counts, actionable, sortDue } from '../core/model.js';
+import { counts, actionable, sortDue, semesterComplete } from '../core/model.js';
 import { agenda, workload } from '../core/reminders.js';
 import { t } from '../i18n/index.js';
 import { store } from '../store.js';
@@ -74,13 +74,17 @@ export function render() {
   const name = data.profile.displayName;
 
   const stat = (label, value, filter, iconName, tone) => html`<button type="button" class="card stat" data-action="open-tasks" data-filter="${filter}">
-    <div><span>${label}</span><strong>${value}</strong></div><i style="--tone:${tone}">${icon(iconName)}</i></button>`;
+    <div><span>${label}</span><strong data-count="${value}">${value}</strong></div><i style="--tone:${tone}">${icon(iconName)}</i></button>`;
 
   return html`${pageHead(`${greeting()}${name ? `, ${name.split(' ')[0]}` : ''}.`,
     date(today(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
     html`<button type="button" class="btn" data-action="focus-open">${icon('timer')}${t('focus.title')}</button>
       <button type="button" class="btn primary" data-action="add-task">${icon('plus')}${t('task.add')}</button>`)}
     ${banners()}
+    ${semesterComplete(data) ? html`<section class="finish-card">
+      <span class="finish-art">${icon('award')}</span>
+      <div><h2>${t('semester.allDoneTitle')}</h2><p>${t('semester.allDoneText', { name: data.profile.semesterName || currentSemesterName() })}</p></div>
+      <button type="button" class="btn primary" data-action="archive-semester">${icon('archive')}${t('semester.finish')}</button></section>` : ''}
     <section class="hero">
       <div><p>${data.profile.semesterName || currentSemesterName()}</p>
         <h2>${n.remaining ? t('dash.remaining', { n: n.remaining }) : nothingLeft()}</h2>
@@ -104,7 +108,7 @@ export function render() {
       </div>
       <div class="stack">
         <section class="card"><div class="card-head"><h2>${t('dash.progress')}</h2></div>
-          <div class="progress-layout"><div class="ring" style="--pct:${n.percent}"><div><strong>${n.percent}%</strong><span>${t('task.completed')}</span></div></div>
+          <div class="progress-layout"><div class="ring" style="--pct:${n.percent}"><div><strong data-count="${n.percent}" data-suffix="%">${n.percent}%</strong><span>${t('task.completed')}</span></div></div>
             <div class="progress-list"><div>${t('task.completed')}<strong>${n.done}</strong></div><div>${t('task.submitted')}<strong>${n.submitted}</strong></div><div>${t('dash.total')}<strong>${n.total}</strong></div></div></div></section>
         <section class="card"><div class="card-head"><h2>${t('dash.courses')}</h2><button type="button" class="btn ghost sm" data-action="nav" data-page="courses">${t('common.viewAll')}</button></div>
           <div class="stack">${data.courses.length ? data.courses.map(course => {

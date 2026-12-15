@@ -14,6 +14,7 @@ import { PAGES, TAB_PAGES, currentPage, navigate } from './ui/router.js';
 import { icon } from './ui/icons.js';
 import { openModal, closeModal, modalOpen, trapFocus } from './ui/modal.js';
 import { toast } from './ui/toast.js';
+import { countUp } from './ui/celebrate.js';
 import { openTaskForm, openExamForm, openCourseForm, openProfileForm, openResultForm, removeCourse, removeItem, rowActions, resultInputs, resultChanges } from './ui/forms.js';
 import { accountActions, syncLabel } from './ui/account.js';
 import { openPalette } from './ui/palette.js';
@@ -102,6 +103,7 @@ function render() {
     }
   }
   if (page !== lastPage) {
+    root.querySelectorAll('[data-count]').forEach(countUp);
     document.title = `${t(`nav.${page}`)} · PB Workspace`;
     window.scrollTo({ top: 0, behavior: 'instant' });
   }

@@ -1,3 +1,5 @@
+import { semesterComplete } from '../js/core/model.js';
+import { followingSlot } from '../js/core/results.js';
 import { CAMPUSES } from '../js/config.js';
 import { emptyData } from '../js/core/model.js';
 import { setIntake, intakeOf } from '../js/core/results.js';
@@ -280,4 +282,18 @@ test('a new user starts empty and can have their own intake and campus', () => {
   assert.deepEqual([intakeOf('PPISMP'), intakeOf('PISMP'), termOf('PPISMP', 1).calendarYear], [2027, 2028, 2027]);
   assert.deepEqual(currentSlot('2027-09-01'), { program: 'PPISMP', number: 1 });
   setIntake();
+});
+
+test('the semester is complete only when every task and exam is finished', () => {
+  const done = { tasks: [{ type: 'Penulisan', submitted: true, completed: true }, { type: 'Ujian', completed: true }], exams: [{ status: 'completed' }] };
+  assert.equal(semesterComplete(done), true);
+  assert.equal(semesterComplete({ ...done, exams: [{ status: 'pending' }] }), false);
+  assert.equal(semesterComplete({ ...done, tasks: [{ type: 'Penulisan', completed: true, submitted: false }] }), false);
+  assert.equal(semesterComplete({ tasks: [], exams: [] }), false);
+});
+
+test('the following semester moves on, then to the next programme', () => {
+  assert.deepEqual(followingSlot({ program: 'PPISMP', number: 1 }), { program: 'PPISMP', number: 2 });
+  assert.deepEqual(followingSlot({ program: 'PPISMP', number: 3 }), { program: 'PISMP', number: 1 });
+  assert.equal(followingSlot({ program: 'PISMP', number: 12 }), null);
 });
